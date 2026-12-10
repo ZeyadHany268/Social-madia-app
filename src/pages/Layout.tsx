@@ -10,11 +10,11 @@ export default function Layout() {
   const bare = BARE.some((path) => pathname === path || pathname.endsWith(path));
 
   if (bare) {
+    // The auth screens animate their own panel swap, so no page-in here:
+    // two fades at once made the switch look like a flash.
     return (
       <main className="min-h-dvh">
-        <div className="page-in" key={pathname}>
-          <Outlet />
-        </div>
+        <Outlet />
       </main>
     );
   }

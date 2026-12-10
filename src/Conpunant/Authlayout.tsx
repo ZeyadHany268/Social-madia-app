@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { Link, useLocation, useOutlet } from "react-router-dom";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import {
   AnimatePresence,
   MotionConfig,
@@ -24,10 +24,13 @@ const tabs = [
   { to: "/signup", label: "Create account" },
 ];
 
+// Directional cross-fade: the incoming form slides in from the side the
+// switch moved toward, the outgoing one leaves the other way.
+const ease = [0.22, 0.61, 0.36, 1] as const;
 const slide: Variants = {
-  enter: (d: number) => ({ opacity: 0, x: d * 24 }),
-  center: { opacity: 1, x: 0 },
-  exit: (d: number) => ({ opacity: 0, x: d * -24 }),
+  enter: (d: number) => ({ opacity: 0, x: d * 18 }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.32, ease } },
+  exit: (d: number) => ({ opacity: 0, x: d * -18, transition: { duration: 0.22, ease } }),
 };
 
 // Keeps the old page rendered while it animates out
@@ -38,10 +41,40 @@ function Frozen({ children }: { children: ReactNode }) {
 
 export default function AuthLayout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const outlet = useOutlet();
   const isSignup = pathname.startsWith("/signup");
   const dir = isSignup ? 1 : -1;
   const c = isSignup ? copy.signup : copy.login;
+
+  // The two forms are different heights, so the card would jump mid-swap.
+  // Measure the incoming form and animate the card height with it.
+  const swapRef = useRef<HTMLDivElement | null>(null);
+  const [swapHeight, setSwapHeight] = useState<number | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    const wrap = swapRef.current;
+    if (!wrap) return;
+    const layers = () => Array.from(wrap.querySelectorAll<HTMLElement>(".auth-swap-layer"));
+    const measure = () => {
+      const all = layers();
+      const incoming = all[all.length - 1];
+      if (incoming) setSwapHeight(incoming.offsetHeight);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    const watch = () => layers().forEach((l) => ro.observe(l));
+    watch();
+    const mo = new MutationObserver(() => {
+      measure();
+      watch();
+    });
+    mo.observe(wrap, { childList: true });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [pathname]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -87,44 +120,60 @@ export default function AuthLayout() {
           {/* Form panel */}
           <section className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:px-12">
             <div className="mx-auto w-full max-w-[380px]">
-              <div className="mb-7 grid grid-cols-2 rounded-xl bg-soft p-1 text-sm font-semibold">
+              <div className="auth-tabs mb-7" role="tablist" aria-label="Sign in or create an account">
+                <span
+                  aria-hidden="true"
+                  className="auth-tabs-indicator"
+                  style={{ transform: `translateX(${dir > 0 ? 100 : 0}%)` }}
+                />
                 {tabs.map((t) => {
                   const active = pathname.startsWith(t.to);
                   return (
                     <Link
                       key={t.to}
                       to={t.to}
+                      role="tab"
+                      aria-selected={active}
                       aria-current={active ? "page" : undefined}
-                      className={`relative rounded-lg py-2 text-center transition-colors ${
-                        active ? "text-ink" : "text-muted hover:text-ink"
-                      }`}
+                      className={`auth-tab ${active ? "is-active" : ""}`}
+                      id={`auth-tab-${t.to.slice(1)}`}
+                      onKeyDown={(e) => {
+                        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                        e.preventDefault();
+                        const other = tabs.find((x) => x.to !== t.to);
+                        if (!other) return;
+                        navigate(other.to);
+                        // keep keyboard focus on the tab that is now selected
+                        requestAnimationFrame(() => {
+                          document.getElementById(`auth-tab-${other.to.slice(1)}`)?.focus();
+                        });
+                      }}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="auth-pill"
-                          className="absolute inset-0 rounded-lg bg-[var(--surface)] shadow-sm"
-                          transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                        />
-                      )}
                       <span className="relative">{t.label}</span>
                     </Link>
                   );
                 })}
               </div>
 
-              <AnimatePresence mode="wait" custom={dir} initial={false}>
-                <motion.div
-                  key={pathname}
-                  custom={dir}
-                  variants={slide}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.24, ease: "easeOut" }}
-                >
-                  <Frozen>{outlet}</Frozen>
-                </motion.div>
-              </AnimatePresence>
+              <div
+                ref={swapRef}
+                className="auth-swap"
+                style={swapHeight ? { height: swapHeight } : undefined}
+              >
+                <AnimatePresence initial={false} custom={dir}>
+                  <motion.div
+                    key={pathname}
+                    custom={dir}
+                    variants={slide}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    className="auth-swap-layer"
+                  >
+                    <Frozen>{outlet}</Frozen>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
           </section>
         </div>
