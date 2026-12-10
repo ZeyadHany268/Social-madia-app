@@ -47,10 +47,22 @@ export default function AuthLayout() {
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh items-center justify-center px-4 py-10">
         <div className="surface grid w-full max-w-[980px] overflow-hidden rounded-2xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <aside className="auth-panel relative flex items-center overflow-hidden px-5 py-4 text-white lg:hidden">
+            <span aria-hidden className="auth-deco auth-panel-arcs" />
+            <span aria-hidden className="auth-deco auth-panel-grain" />
+            <Link to="/" className="auth-panel-top flex items-center gap-2.5">
+              <span className="auth-brand-chip grid h-9 w-9 place-items-center rounded-xl">
+                <Sparkles className="h-4 w-4" />
+              </span>
+              <span className="font-display text-lg">Connect</span>
+            </Link>
+          </aside>
           {/* Brand panel */}
           <aside className="auth-panel relative hidden flex-col justify-between gap-10 overflow-hidden p-10 text-white lg:flex">
-            <Link to="/" className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
+            <span aria-hidden className="auth-deco auth-panel-arcs" />
+            <span aria-hidden className="auth-deco auth-panel-grain" />
+            <Link to="/" className="auth-panel-top flex items-center gap-3">
+              <span className="auth-brand-chip grid h-10 w-10 place-items-center rounded-xl">
                 <Sparkles className="h-5 w-5" />
               </span>
               <span className="font-display text-xl">Connect</span>
@@ -64,12 +76,12 @@ export default function AuthLayout() {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.24 }}
               >
-                <h1 className="font-display text-3xl leading-tight">{c.title}</h1>
-                <p className="mt-3 max-w-xs text-base leading-relaxed text-white/80">{c.text}</p>
+                <h1 className="auth-panel-title font-display text-3xl leading-tight">{c.title}</h1>
+                <p className="mt-3 max-w-xs text-base leading-relaxed text-white/85">{c.text}</p>
               </motion.div>
             </AnimatePresence>
 
-            <p className="text-sm text-white/70">Posts, comments, likes and follows — one calm feed.</p>
+            <p className="auth-panel-foot text-sm text-white/75">Posts, comments, likes and follows — one calm feed.</p>
           </aside>
 
           {/* Form panel */}

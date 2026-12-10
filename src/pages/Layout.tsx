@@ -12,7 +12,9 @@ export default function Layout() {
   if (bare) {
     return (
       <main className="min-h-dvh">
-        <Outlet />
+        <div className="page-in" key={pathname}>
+          <Outlet />
+        </div>
       </main>
     );
   }
@@ -22,7 +24,10 @@ export default function Layout() {
       <Navbar />
       {/* pb clears the mobile tab bar */}
       <main className="flex-1 pb-24 md:pb-10">
-        <Outlet />
+        {/* keyed on the path so each route fades in; CSS drops it for reduced motion */}
+        <div className="page-in" key={pathname}>
+          <Outlet />
+        </div>
       </main>
       <Footer />
     </div>

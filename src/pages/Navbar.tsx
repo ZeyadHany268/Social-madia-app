@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Sparkles, LogOut, Home, Bookmark, Bell, UserRound, LogIn, UserPlus } from "lucide-react";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TokenContext } from "../Context/TokenContext";
 import { useUser } from "../Context/UserContext";
@@ -8,6 +8,7 @@ import { getUnreadCount } from "../api/notifications";
 import { numberFrom } from "../api/parse";
 import ThemeToggle from "./../Conpunant/Themetoggle";
 import Avatar from "../Conpunant/Avatar";
+import Modal from "../Conpunant/Modal";
 
 const links = [
   { to: "/", label: "Home", icon: Home },
@@ -34,8 +35,10 @@ export default function Navbar() {
   const unread = useUnreadCount();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   function handleLogout() {
+    setLogoutOpen(false);
     localStorage.removeItem("token");
     setToken(null);
     queryClient.clear();
@@ -85,7 +88,7 @@ export default function Navbar() {
                 <Link to="/profile" className="hidden sm:inline-flex" aria-label="My profile">
                   <Avatar src={user?.photo} name={user?.name} size={36} ring />
                 </Link>
-                <button onClick={handleLogout} className="icon-btn" aria-label="Log out" title="Log out">
+                <button onClick={() => setLogoutOpen(true)} className="icon-btn" aria-label="Log out" title="Log out">
                   <LogOut className="h-[18px] w-[18px]" />
                 </button>
               </>
@@ -133,6 +136,22 @@ export default function Navbar() {
             </NavLink>
           ))}
         </nav>
+      )}
+      {logoutOpen && (
+        <Modal
+          title="Log out?"
+          description="You'll need to sign in again to see your feed, saved posts and alerts."
+          onClose={() => setLogoutOpen(false)}
+        >
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" className="btn-ghost" onClick={() => setLogoutOpen(false)}>
+              Stay signed in
+            </button>
+            <button type="button" className="btn-danger" onClick={handleLogout}>
+              Log out
+            </button>
+          </div>
+        </Modal>
       )}
     </>
   );
