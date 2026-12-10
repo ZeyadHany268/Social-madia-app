@@ -83,22 +83,26 @@ export default function CreatePost() {
     <div className="surface card w-full p-4 sm:p-5">
       {/* User Info (from UserContext) */}
       <div className="mb-3 flex items-center gap-3">
-        <Avatar src={user?.photo} name={user?.name} size={44} ring={!!user} />
+        <Avatar src={user?.photo} name={user?.name} size={40} ring={!!user} />
         <div className="min-w-0">
           {user ? (
-            <h3 className="truncate font-semibold text-ink">{user.name}</h3>
+            <h2 className="truncate text-sm font-semibold text-ink">{user.name}</h2>
           ) : (
             <div className="skeleton h-4 w-28 rounded-full" />
           )}
           <div className="mt-0.5 flex items-center gap-1 text-xs text-muted">
-            <Globe size={13} />
+            <Globe size={12} />
             <span>Public</span>
           </div>
         </div>
       </div>
 
       <form onSubmit={handleSubmit(handlePostSubmit)}>
+        <label htmlFor="new-post-body" className="sr-only">
+          What's on your mind?
+        </label>
         <textarea
+          id="new-post-body"
           {...register("body")}
           placeholder={
             user
@@ -111,17 +115,13 @@ export default function CreatePost() {
 
         {/* Image Preview */}
         {imagePreview && (
-          <div className="relative mt-4 overflow-hidden rounded-2xl border border-line bg-soft">
-            <img
-              src={imagePreview}
-              alt="Post preview"
-              className="max-h-72 w-full object-contain"
-            />
+          <div className="media-frame relative mt-4">
+            <img src={imagePreview} alt="Post preview" width={1200} height={800} className="!object-contain" />
             <button
               type="button"
               onClick={removeImage}
               aria-label="Remove image"
-              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-black"
+              className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black"
             >
               <X size={18} />
             </button>
@@ -156,7 +156,7 @@ export default function CreatePost() {
           <button
             type="submit"
             disabled={isPending || (!content.trim() && !selectedImage)}
-            className="btn-primary px-7"
+            className="btn-primary px-6"
           >
             {isPending ? (
               <>

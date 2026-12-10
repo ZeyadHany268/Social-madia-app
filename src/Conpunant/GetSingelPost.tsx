@@ -5,6 +5,8 @@ import LoadingPosts from "./LoadingPosts";
 import PostCard from "./PostCard";
 import { getSinglePost } from "../api/posts";
 import { getErrorMessage } from "../api/client";
+import { objectFrom } from "../api/parse";
+import type { PostData } from "../Types/Post.type";
 
 export default function GetSinglePost() {
   const { id } = useParams();
@@ -15,12 +17,16 @@ export default function GetSinglePost() {
     enabled: !!id,
   });
 
-  const post = data?.data?.data?.post;
+  // Same tolerant reading as the rest of the app: the API wraps payloads differently per endpoint.
+  const post = objectFrom<PostData>(data, ["post"]);
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 px-4 py-6">
+    <div className="reading space-y-4 py-6">
       {isLoading && <LoadingPosts />}
       {isError && <ErrorState message={getErrorMessage(error)} onRetry={() => refetch()} />}
+      {!isLoading && !isError && !post && (
+        <ErrorState title="This post is gone" message="It may have been deleted by its author." onRetry={() => refetch()} />
+      )}
       {post && <PostCard key={post._id} post={post} isSinglePost />}
     </div>
   );

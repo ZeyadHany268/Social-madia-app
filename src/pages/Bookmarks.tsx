@@ -17,11 +17,11 @@ export default function Bookmarks() {
   });
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 px-4">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-ink">Saved posts</h1>
+    <div className="reading space-y-4 py-6">
+      <header>
+        <h1 className="font-display text-2xl text-ink">Saved posts</h1>
         <p className="mt-1 text-sm text-muted">Everything you've bookmarked, in one place.</p>
-      </div>
+      </header>
 
       {isLoading && <LoadingPosts count={2} />}
       {isError && <ErrorState title="Couldn't load saved posts" message={getErrorMessage(error)} onRetry={() => refetch()} />}

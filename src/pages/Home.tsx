@@ -45,20 +45,20 @@ export default function Home() {
   const posts = data ?? [];
 
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
+    <div className="shell grid grid-cols-1 gap-6 py-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,600px)_280px] xl:justify-center">
       {/* Left rail */}
       <aside className="hidden lg:block">
-        <div className="sticky top-28">
+        <div className="sticky top-24">
           <MiniProfileCard />
         </div>
       </aside>
 
       {/* Feed */}
-      <div className="mx-auto w-full max-w-xl space-y-4 lg:max-w-none">
+      <div className="reading space-y-4 lg:mx-0">
         <CreatePost />
 
-        <div className="flex items-center justify-between pt-1">
-          <h1 className="font-display text-xl font-bold text-ink">Feed</h1>
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <h1 className="font-display text-xl text-ink">Feed</h1>
           <div className="tabs" role="tablist" aria-label="Feed filter">
             {tabs.map((t) => (
               <button
@@ -84,7 +84,9 @@ export default function Home() {
 
         {isLoading && <LoadingPosts />}
 
-        {isError && <ErrorState title="Couldn't load the feed" message={getErrorMessage(error)} onRetry={() => refetch()} />}
+        {isError && (
+          <ErrorState title="Couldn't load the feed" message={getErrorMessage(error)} onRetry={() => refetch()} />
+        )}
 
         {!isLoading && !isError && posts.length === 0 && (
           <EmptyPosts
@@ -118,8 +120,8 @@ export default function Home() {
       </div>
 
       {/* Right rail */}
-      <aside className="hidden lg:block">
-        <div className="sticky top-28">
+      <aside className="hidden xl:block">
+        <div className="sticky top-24">
           <SuggestionsCard />
         </div>
       </aside>

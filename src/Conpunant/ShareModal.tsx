@@ -29,6 +29,7 @@ export default function ShareModal({ post, onClose }: { post: PostData; onClose:
         value={body}
         onChange={(e) => setBody(e.target.value)}
         rows={3}
+        aria-label="Say something about this post"
         placeholder="Say something about this post (optional)"
         className="input resize-none"
       />

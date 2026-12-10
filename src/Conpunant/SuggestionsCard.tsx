@@ -20,12 +20,12 @@ export default function SuggestionsCard() {
   if (isError || (!isLoading && people.length === 0)) return null;
 
   return (
-    <section className="surface card p-5" aria-label="People you may know">
-      <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+    <section className="surface card p-4" aria-label="People you may know">
+      <h2 className="flex items-center gap-2 font-display text-base text-ink">
         <Sparkles className="h-4 w-4 text-brand" /> People you may know
       </h2>
 
-      <ul className="mt-4 space-y-4">
+      <ul className="mt-3 space-y-3">
         {isLoading &&
           [1, 2, 3].map((i) => (
             <li key={i} className="flex items-center gap-3">
@@ -35,11 +35,11 @@ export default function SuggestionsCard() {
           ))}
 
         {people.map((u) => (
-          <li key={u._id} className="flex items-center justify-between gap-3">
-            <Link to={`/users/${u._id}`} className="flex min-w-0 items-center gap-3">
-              <Avatar src={u.photo} name={u.name} size={40} />
+          <li key={u._id} className="flex items-center justify-between gap-2">
+            <Link to={`/users/${u._id}`} className="flex min-w-0 items-center gap-2.5">
+              <Avatar src={u.photo} name={u.name} size={36} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-ink hover:underline">{u.name}</p>
+                <p className="truncate text-sm font-semibold text-ink underline-offset-2 hover:underline">{u.name}</p>
                 <p className="truncate text-xs text-muted">@{u.username}</p>
               </div>
             </Link>

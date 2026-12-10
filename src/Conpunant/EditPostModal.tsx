@@ -67,34 +67,32 @@ export default function EditPostModal({
   }
 
   return (
-    <Modal
-      title="Edit post"
-      description="Update what you shared"
-      onClose={onClose}
-      busy={isPending}
-    >
+    <Modal title="Edit post" description="Update what you shared" onClose={onClose} busy={isPending}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <textarea
           {...register("body")}
           rows={5}
           autoFocus
+          aria-label="Post text"
           placeholder="What's on your mind?"
-          className="w-full resize-none rounded-xl border border-line bg-[var(--surface)] p-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-[var(--brand)] focus:ring-4 focus:ring-[var(--brand-soft)]"
+          className="input resize-none"
         />
 
         {hasImage && (
-          <div className="relative mt-4 overflow-hidden rounded-xl border border-line bg-soft">
+          <div className="media-frame relative mt-4">
             <img
               src={preview ?? post.image ?? ""}
               alt="Post"
-              className="max-h-64 w-full object-contain"
+              width={1200}
+              height={800}
+              className="!object-contain"
             />
             {preview && (
               <button
                 type="button"
                 onClick={clearNewImage}
                 aria-label="Discard new image"
-                className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-black/70 text-white transition hover:bg-black"
+                className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black"
               >
                 <X size={16} />
               </button>

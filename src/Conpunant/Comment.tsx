@@ -99,7 +99,7 @@ export default function Comment({ comment, isReply = false }: { comment: Comment
               rows={2}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              className="input resize-none !rounded-2xl !py-2.5"
+              className="input resize-none !py-2.5"
             />
             {editMutation.isError && (
               <p role="alert" className="mt-1 text-xs text-[var(--like)]">
@@ -130,20 +130,22 @@ export default function Comment({ comment, isReply = false }: { comment: Comment
         ) : (
           <div className="inline-block max-w-full rounded-2xl rounded-tl-md bg-soft px-4 py-2.5">
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <Link to={profileLink} className="text-sm font-semibold text-ink hover:underline">
+              <Link to={profileLink} className="text-sm font-semibold text-ink underline-offset-2 hover:underline">
                 {creator.name}
               </Link>
               <span className="text-xs text-muted">{formatDate(comment.createdAt)}</span>
             </div>
             {comment.content && (
-              <p className="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-ink">{comment.content}</p>
+              <p className="mt-0.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{comment.content}</p>
             )}
           </div>
         )}
 
         {comment.image && !editing && (
-          <div className="mt-2 max-w-sm overflow-hidden rounded-2xl border border-line">
-            <img src={comment.image} alt="Comment" className="max-h-[280px] w-auto max-w-full object-cover" loading="lazy" />
+          <div className="mt-2 max-w-sm">
+            <div className="media-frame">
+              <img src={comment.image} alt="Comment" width={800} height={600} loading="lazy" decoding="async" />
+            </div>
           </div>
         )}
 
@@ -153,6 +155,7 @@ export default function Comment({ comment, isReply = false }: { comment: Comment
               type="button"
               onClick={() => !likeMutation.isPending && likeMutation.mutate()}
               aria-pressed={liked}
+              aria-label={liked ? "Unlike comment" : "Like comment"}
               className="action !h-7 !px-2 !text-xs"
               style={liked ? { color: "var(--like)" } : undefined}
             >
@@ -189,7 +192,7 @@ export default function Comment({ comment, isReply = false }: { comment: Comment
           <button
             type="button"
             onClick={() => setShowReplies((s) => !s)}
-            className="mt-1 pl-1 text-xs font-semibold text-brand hover:underline"
+            className="mt-1 pl-1 text-xs font-semibold text-brand underline-offset-2 hover:underline"
           >
             {showReplies ? "Hide replies" : comment.repliesCount ? `View ${comment.repliesCount} ${comment.repliesCount === 1 ? "reply" : "replies"}` : "View replies"}
           </button>

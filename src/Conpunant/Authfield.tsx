@@ -11,8 +11,8 @@ type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
 const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
   ({ label, icon, error, right, labelRight, id, ...rest }, ref) => (
     <div>
-      <div className="mb-1.5 flex items-center justify-between">
-        <label htmlFor={id} className="text-[13px] font-medium text-ink">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-medium text-ink">
           {label}
         </label>
         {labelRight}

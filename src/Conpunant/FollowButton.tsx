@@ -31,9 +31,10 @@ export default function FollowButton({ userId }: { userId: string }) {
   return (
     <button
       type="button"
-      className="btn-follow"
+      className="btn-follow shrink-0"
       data-following={following}
       disabled={isPending}
+      aria-pressed={following}
       onClick={() => mutate()}
     >
       {following ? (

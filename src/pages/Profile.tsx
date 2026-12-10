@@ -18,11 +18,11 @@ export default function Profile() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[912px] px-4 py-6">
         <div className="surface card overflow-hidden">
-          <div className="skeleton h-44" />
+          <div className="skeleton h-36" />
           <div className="space-y-3 p-6">
-            <div className="skeleton h-7 w-48 rounded-full" />
+            <div className="skeleton h-6 w-48 rounded-full" />
             <div className="skeleton h-4 w-32 rounded-full" />
           </div>
         </div>
@@ -32,7 +32,7 @@ export default function Profile() {
 
   if (isError || !user) {
     return (
-      <div className="mx-auto max-w-xl px-4">
+      <div className="reading py-6">
         <ErrorState title="Couldn't load your profile" onRetry={refetchUser} />
       </div>
     );

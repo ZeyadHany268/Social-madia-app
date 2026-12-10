@@ -32,6 +32,7 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [likesOpen, setLikesOpen] = useState(false);
+  const [freshComment, setFreshComment] = useState<CommentData | null>(null);
 
   // Only the owner of the post can edit / delete it
   const isOwner = !!me && post.user?._id === me._id;
@@ -77,7 +78,7 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
   });
 
   return (
-    <article className="surface card overflow-hidden transition-shadow hover:shadow-[var(--shadow-pop)]">
+    <article className="surface card overflow-hidden transition-colors hover:border-[var(--line-strong)]">
       <UserHeader
         user={post.user as User}
         createdAt={post.createdAt}
@@ -93,7 +94,7 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
 
       {post.body && (
         <div className="px-5 pt-3">
-          <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink">{post.body}</p>
+          <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-ink">{post.body}</p>
         </div>
       )}
 
@@ -105,22 +106,26 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
 
       {post.image && (
         <div className="mt-3 px-5">
-          <div className="overflow-hidden rounded-2xl border border-line">
-            <img src={post.image} alt="Post content" className="max-h-[460px] w-full object-cover" loading="lazy" />
+          <div className="media-frame">
+            <img src={post.image} alt="Post content" width={1200} height={800} loading="lazy" decoding="async" />
           </div>
         </div>
       )}
 
       {/* Stats */}
       {(likesCount > 0 || post.commentsCount > 0 || post.sharesCount > 0) && (
-        <div className="mt-3 flex items-center gap-4 px-5 text-[13px] text-muted">
+        <div className="mt-3 flex items-center gap-4 px-5 text-sm text-muted">
           {likesCount > 0 && (
-            <button type="button" onClick={() => setLikesOpen(true)} className="hover:underline">
+            <button
+              type="button"
+              onClick={() => setLikesOpen(true)}
+              className="rounded transition-colors hover:text-ink hover:underline"
+            >
               <span className="font-semibold text-ink">{likesCount}</span> {likesCount === 1 ? "like" : "likes"}
             </button>
           )}
           {post.commentsCount > 0 && (
-            <Link to={`/getsinglePost/${post._id}`} className="hover:underline">
+            <Link to={`/getsinglePost/${post._id}`} className="transition-colors hover:text-ink hover:underline">
               <span className="font-semibold text-ink">{post.commentsCount}</span>{" "}
               {post.commentsCount === 1 ? "comment" : "comments"}
             </Link>
@@ -134,11 +139,12 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
       )}
 
       {/* Actions */}
-      <div className="mx-3 mt-3 flex items-center justify-between border-t border-line py-2">
+      <div className="mx-3 mt-3 flex items-center justify-between border-t border-line py-1.5">
         <div className="flex items-center">
           <button
             onClick={() => !likeMutation.isPending && likeMutation.mutate()}
             aria-pressed={liked}
+            aria-label={liked ? "Unlike" : "Like"}
             className="action"
             style={liked ? { color: "var(--like)" } : undefined}
           >
@@ -172,14 +178,19 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
         </button>
       </div>
 
-      <CreateComment postId={post._id} />
+      <CreateComment postId={post._id} onCreated={(c) => setFreshComment(c)} />
 
       {/* Comments */}
-      {post.commentsCount > 0 && (
+      {(post.commentsCount > 0 || freshComment) && (
         <div className="border-t border-line px-5 pb-4 pt-3">
-          {!isSinglePost && post.topComment && <Comment comment={post.topComment} />}
+          {!isSinglePost && (freshComment ?? post.topComment) && (
+            <Comment comment={(freshComment ?? post.topComment) as CommentData} />
+          )}
           {!isSinglePost && post.commentsCount > 1 && (
-            <Link to={`/getsinglePost/${post._id}`} className="mt-1 inline-block text-xs font-semibold text-brand hover:underline">
+            <Link
+              to={`/getsinglePost/${post._id}`}
+              className="mt-1 inline-block text-xs font-semibold text-brand underline-offset-2 hover:underline"
+            >
               View all {post.commentsCount} comments
             </Link>
           )}

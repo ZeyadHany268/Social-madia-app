@@ -34,18 +34,18 @@ export default function Modal({ title, description, onClose, children, busy }: M
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="surface max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-5 sm:p-6"
+        className="surface max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
+            <h2 className="font-display text-lg text-ink">{title}</h2>
             {description && <p className="mt-1 text-sm text-muted">{description}</p>}
           </div>
           <button
             type="button"
             aria-label="Close"
-            className="icon-btn shrink-0"
+            className="icon-btn shrink-0 !h-9 !w-9"
             onClick={onClose}
             disabled={busy}
           >

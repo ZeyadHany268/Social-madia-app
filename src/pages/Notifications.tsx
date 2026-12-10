@@ -62,21 +62,26 @@ export default function Notifications() {
   const unread = (data ?? []).filter((n) => !describe(n).read).length;
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 px-4">
-      <div className="flex items-end justify-between gap-3">
+    <div className="reading space-y-4 py-6">
+      <header className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">Notifications</h1>
+          <h1 className="font-display text-2xl text-ink">Notifications</h1>
           <p className="mt-1 text-sm text-muted">{unread > 0 ? `${unread} unread` : "You're all caught up."}</p>
         </div>
-        <button type="button" className="btn-ghost" disabled={unread === 0 || readAll.isPending} onClick={() => readAll.mutate()}>
+        <button
+          type="button"
+          className="btn-ghost shrink-0"
+          disabled={unread === 0 || readAll.isPending}
+          onClick={() => readAll.mutate()}
+        >
           <CheckCheck size={16} /> Mark all read
         </button>
-      </div>
+      </header>
 
       {isLoading && (
         <div className="space-y-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="skeleton h-[74px] rounded-3xl" />
+            <div key={i} className="skeleton h-[72px] rounded-2xl" />
           ))}
         </div>
       )}
@@ -100,32 +105,35 @@ export default function Notifications() {
               <button
                 type="button"
                 onClick={open}
-                className={`surface flex w-full items-center gap-3 rounded-3xl p-3.5 text-left transition hover:shadow-[var(--shadow-pop)] ${
-                  d.read ? "" : "!border-[var(--brand)]/40 bg-brand-soft/40"
+                className={`surface flex w-full items-center gap-3 rounded-2xl p-4 text-left transition-colors hover:border-[var(--line-strong)] ${
+                  d.read ? "" : "!border-[var(--brand)] bg-brand-soft"
                 }`}
               >
                 <span className="relative shrink-0">
-                  <Avatar src={d.actor?.photo} name={d.name} size={46} />
+                  <Avatar src={d.actor?.photo} name={d.name} size={44} />
                   <span className={`absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border-2 border-[var(--surface)] ${d.tone}`}>
                     <d.Icon className="h-3 w-3" fill={d.Icon === Heart ? "currentColor" : "none"} />
                   </span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-ink">
-                    {d.showName && (
-                      <Link
-                        to={d.actor?._id ? `/users/${d.actor._id}` : "#"}
-                        onClick={(e) => e.stopPropagation()}
-                        className="font-semibold hover:underline"
-                      >
-                        {d.name}
-                      </Link>
-                    )}{" "}
+                  <span className="block text-sm leading-6 text-ink">
+                    {d.showName &&
+                      (d.actor?._id ? (
+                        <Link
+                          to={`/users/${d.actor._id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="font-semibold underline-offset-2 hover:underline"
+                        >
+                          {d.name}
+                        </Link>
+                      ) : (
+                        <span className="font-semibold">{d.name}</span>
+                      ))}{" "}
                     {d.text}
                   </span>
                   <time className="text-xs text-muted">{formatDate(n.createdAt)}</time>
                 </span>
-                {!d.read && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--brand)]" aria-label="Unread" />}
+                {!d.read && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--brand)]" aria-label="Unread" />}
               </button>
             </li>
           );

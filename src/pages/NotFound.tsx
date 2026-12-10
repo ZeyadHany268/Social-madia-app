@@ -1,50 +1,31 @@
-
 import { Link } from "react-router-dom";
 import { SearchX, ArrowLeft, House } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-lg text-center">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-100 text-blue-600">
-          <SearchX size={40} strokeWidth={1.7} />
-        </div>
+    <div className="shell flex min-h-[70vh] flex-col items-center justify-center py-16 text-center">
+      <div className="mb-6 grid h-14 w-14 place-items-center rounded-2xl bg-brand-soft text-brand">
+        <SearchX className="h-7 w-7" strokeWidth={1.7} />
+      </div>
 
-        <h1 className="text-8xl font-extrabold tracking-tight text-blue-600">
-          404
-        </h1>
+      <p className="font-display text-6xl text-ink sm:text-7xl">404</p>
 
-        <h2 className="mt-4 text-2xl font-bold text-gray-900">
-          Page not found
-        </h2>
+      <h1 className="mt-4 font-display text-xl text-ink">This page doesn't exist</h1>
 
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-gray-500">
-          Oops! The page you're looking for doesn't exist
-          or may have been moved.
-        </p>
+      <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
+        The link may be broken, or the page may have been moved somewhere else.
+      </p>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-          >
-            <House size={18} />
-            Go to Home
-          </Link>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Link to="/" className="btn-primary">
+          <House className="h-4 w-4" />
+          Go home
+        </Link>
 
-          <button
-            type="button"
-            onClick={() => window.history.back()}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
-          >
-            <ArrowLeft size={18} />
-            Go Back
-          </button>
-        </div>
-
-        <p className="mt-8 text-xs text-gray-400">
-          Error code: 404
-        </p>
+        <button type="button" onClick={() => window.history.back()} className="btn-ghost">
+          <ArrowLeft className="h-4 w-4" />
+          Go back
+        </button>
       </div>
     </div>
   );

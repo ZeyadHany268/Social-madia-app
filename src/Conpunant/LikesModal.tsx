@@ -20,7 +20,7 @@ export default function LikesModal({ postId, onClose }: { postId: string; onClos
       {isLoading && (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-12 rounded-2xl" />
+            <div key={i} className="skeleton h-12 rounded-xl" />
           ))}
         </div>
       )}
@@ -30,7 +30,7 @@ export default function LikesModal({ postId, onClose }: { postId: string; onClos
         {data?.map((u) => (
           <li key={u._id} className="flex items-center justify-between gap-3 py-3">
             <Link to={`/users/${u._id}`} onClick={onClose} className="flex min-w-0 items-center gap-3">
-              <Avatar src={u.photo} name={u.name} size={40} />
+              <Avatar src={u.photo} name={u.name} size={36} />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-ink">{u.name}</p>
                 <p className="truncate text-xs text-muted">@{u.username}</p>

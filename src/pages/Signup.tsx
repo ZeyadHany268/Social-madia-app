@@ -1,8 +1,5 @@
-
-
-
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   User,
   Mail,
@@ -19,14 +16,14 @@ import { RegisterSchema, type RegisterSchemaType } from "../schema/auth.schema";
 import axios from "axios";
 import AuthField from "../Conpunant/Authfield";
 import toast from "react-hot-toast";
- 
+
 export default function Signup() {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showRePassword, setShowRePassword] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useNavigate();
- 
+
   const form = useForm<RegisterSchemaType>({
     defaultValues: {
       name: "",
@@ -39,17 +36,16 @@ export default function Signup() {
     resolver: zodResolver(RegisterSchema),
     mode: "onChange",
   });
- 
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = form;
- 
+
   function handleRegister(data: RegisterSchemaType) {
     setIsLoading(true);
-    console.log("Form Data:", data);
- 
+
     axios
       .post("https://route-posts.routemisr.com/users/signup", data)
       .then((response) => {
@@ -68,7 +64,7 @@ export default function Signup() {
         setIsLoading(false);
       });
   }
- 
+
   const eye = (shown: boolean, toggle: () => void) => (
     <button
       type="button"
@@ -79,25 +75,21 @@ export default function Signup() {
       {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
     </button>
   );
- 
+
   return (
     <div>
-      <h2 className="font-display text-2xl font-bold text-ink">
-        Create your account
-      </h2>
-      <p className="mt-1.5 text-sm text-muted">
-        It takes less than a minute.
-      </p>
- 
+      <h2 className="font-display text-2xl text-ink">Create your account</h2>
+      <p className="mt-1 text-sm text-muted">It takes less than a minute.</p>
+
       {errorMessage && (
         <div
           role="alert"
-          className="mt-5 rounded-xl border border-[var(--like)]/30 bg-[var(--like)]/10 px-4 py-3 text-sm text-[var(--like)]"
+          className="mt-5 rounded-xl border border-[var(--like)] bg-[var(--like-soft)] px-4 py-3 text-sm text-[var(--like)]"
         >
           {errorMessage}
         </div>
       )}
- 
+
       <form onSubmit={handleSubmit(handleRegister)} className="mt-6 space-y-4">
         <AuthField
           id="name"
@@ -108,7 +100,7 @@ export default function Signup() {
           error={errors.name?.message}
           {...register("name")}
         />
- 
+
         <AuthField
           id="email"
           type="email"
@@ -118,7 +110,7 @@ export default function Signup() {
           error={errors.email?.message}
           {...register("email")}
         />
- 
+
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <AuthField
             id="dateOfBirth"
@@ -128,12 +120,9 @@ export default function Signup() {
             error={errors.dateOfBirth?.message}
             {...register("dateOfBirth")}
           />
- 
+
           <div>
-            <label
-              htmlFor="gender"
-              className="mb-1.5 block text-[13px] font-medium text-ink"
-            >
+            <label htmlFor="gender" className="mb-1.5 block text-sm font-medium text-ink">
               Gender
             </label>
             <div className="field field--plain">
@@ -144,7 +133,7 @@ export default function Signup() {
             </div>
           </div>
         </div>
- 
+
         <AuthField
           id="password"
           type={showPassword ? "text" : "password"}
@@ -155,7 +144,7 @@ export default function Signup() {
           right={eye(showPassword, () => setShowPassword(!showPassword))}
           {...register("password")}
         />
- 
+
         <AuthField
           id="rePassword"
           type={showRePassword ? "text" : "password"}
@@ -166,31 +155,27 @@ export default function Signup() {
           right={eye(showRePassword, () => setShowRePassword(!showRePassword))}
           {...register("rePassword")}
         />
- 
-        <label className="flex items-start gap-3 pt-1 text-[13px] leading-5 text-muted">
+
+        <label className="flex items-start gap-3 pt-1 text-sm leading-6 text-muted">
           <input
             id="terms"
             type="checkbox"
             required
-            className="mt-0.5 h-4 w-4 rounded accent-[var(--brand)]"
+            className="mt-1 h-4 w-4 shrink-0 rounded accent-[var(--brand)]"
           />
           <span>
             I agree to the{" "}
-            <button type="button" className="font-medium text-brand hover:underline">
+            <Link to="/terms" className="font-medium text-brand underline-offset-2 hover:underline">
               Terms of Service
-            </button>{" "}
+            </Link>{" "}
             and{" "}
-            <button type="button" className="font-medium text-brand hover:underline">
+            <Link to="/privacy" className="font-medium text-brand underline-offset-2 hover:underline">
               Privacy Policy
-            </button>
+            </Link>
           </span>
         </label>
- 
-        <button
-          disabled={isLoading}
-          type="submit"
-          className="btn-primary group w-full"
-        >
+
+        <button disabled={isLoading} type="submit" className="btn-primary group w-full">
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -207,4 +192,3 @@ export default function Signup() {
     </div>
   );
 }
- 

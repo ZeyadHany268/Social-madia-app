@@ -67,12 +67,17 @@ export default function EditProfileModal({ onClose }: { onClose: () => void }) {
   });
 
   return (
-    <Modal title="Edit profile" description="Update your photo and password" onClose={onClose} busy={photoMutation.isPending || passwordMutation.isPending}>
+    <Modal
+      title="Edit profile"
+      description="Update your photo and password"
+      onClose={onClose}
+      busy={photoMutation.isPending || passwordMutation.isPending}
+    >
       {/* Photo */}
       <section aria-label="Profile photo">
         <h3 className="text-sm font-semibold text-ink">Profile photo</h3>
-        <div className="mt-3 flex items-center gap-4 rounded-2xl bg-soft p-4">
-          <Avatar src={preview ?? user?.photo} name={user?.name} size={64} ring />
+        <div className="mt-3 flex items-center gap-4 rounded-xl bg-soft p-4">
+          <Avatar src={preview ?? user?.photo} name={user?.name} size={56} ring />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-ink">{user?.name}</p>
             <p className="truncate text-xs text-muted">{file ? file.name : "JPG or PNG"}</p>
@@ -100,7 +105,12 @@ export default function EditProfileModal({ onClose }: { onClose: () => void }) {
           </p>
         )}
         {file && (
-          <button type="button" className="btn-primary mt-3" disabled={photoMutation.isPending} onClick={() => photoMutation.mutate()}>
+          <button
+            type="button"
+            className="btn-primary mt-3"
+            disabled={photoMutation.isPending}
+            onClick={() => photoMutation.mutate()}
+          >
             {photoMutation.isPending ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" /> Uploading...
@@ -124,15 +134,44 @@ export default function EditProfileModal({ onClose }: { onClose: () => void }) {
             if (canChange) passwordMutation.mutate();
           }}
         >
-          <input type={show ? "text" : "password"} autoComplete="current-password" placeholder="Current password" value={current} onChange={(e) => setCurrent(e.target.value)} className="input" />
+          <input
+            type={show ? "text" : "password"}
+            autoComplete="current-password"
+            aria-label="Current password"
+            placeholder="Current password"
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+            className="input"
+          />
           <div className="relative">
-            <input type={show ? "text" : "password"} autoComplete="new-password" placeholder="New password (8+ characters)" value={next} onChange={(e) => setNext(e.target.value)} className="input !pr-11" />
-            <button type="button" aria-label={show ? "Hide passwords" : "Show passwords"} onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink">
+            <input
+              type={show ? "text" : "password"}
+              autoComplete="new-password"
+              aria-label="New password"
+              placeholder="New password (8+ characters)"
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+              className="input !pr-11"
+            />
+            <button
+              type="button"
+              aria-label={show ? "Hide passwords" : "Show passwords"}
+              onClick={() => setShow((s) => !s)}
+              className="absolute right-2 top-1/2 grid -translate-y-1/2 place-items-center rounded-lg p-1.5 text-muted transition-colors hover:bg-soft hover:text-ink"
+            >
               {show ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
           {tooShort && <p className="text-xs text-[var(--like)]">Use at least 8 characters.</p>}
-          <input type={show ? "text" : "password"} autoComplete="new-password" placeholder="Confirm new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="input" />
+          <input
+            type={show ? "text" : "password"}
+            autoComplete="new-password"
+            aria-label="Confirm new password"
+            placeholder="Confirm new password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            className="input"
+          />
           {mismatch && <p className="text-xs text-[var(--like)]">Passwords don't match.</p>}
 
           {passwordMutation.isError && (

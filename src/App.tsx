@@ -8,16 +8,24 @@ import Home from "./pages/Home";
 import Profile from "./pages/Profile";
 import AuthProtect from "./protectedRouts/AuthProtect";
 import LoginProtect from "./protectedRouts/LoginProtect";
-import AuthLayout from "./Conpunant/Authlayout"; // عدّل المسار حسب مكان الملف
+import AuthLayout from "./Conpunant/Authlayout";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import GetSingelPost from "./Conpunant/GetSingelPost";
 import NotFound from "./pages/NotFound";
 import UserProfile from "./pages/UserProfile";
 import Bookmarks from "./pages/Bookmarks";
 import Notifications from "./pages/Notifications";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import { Toaster } from "react-hot-toast";
 
 const queryClient = new QueryClient();
+
+// The router base comes from the build (vite.config.ts), so the same bundle
+// works at the domain root and under /Social-madia-app/ on GitHub Pages.
+const base = import.meta.env.BASE_URL;
+const basename = base === "/" ? "/" : base.replace(/\/+$/, "");
+
 const router = createBrowserRouter(
   [
     {
@@ -25,22 +33,13 @@ const router = createBrowserRouter(
       element: <Layout />,
       children: [
         {
-          path: "",
+          index: true,
           element: (
             <AuthProtect>
               <Home />
             </AuthProtect>
           ),
         },
-        {
-          path: "home",
-          element: (
-            <AuthProtect>
-              <Home />
-            </AuthProtect>
-          ),
-        },
-
         {
           path: "profile",
           element: (
@@ -49,7 +48,6 @@ const router = createBrowserRouter(
             </AuthProtect>
           ),
         },
-
         {
           path: "users/:id",
           element: (
@@ -82,8 +80,10 @@ const router = createBrowserRouter(
             </AuthProtect>
           ),
         },
+        { path: "terms", element: <Terms /> },
+        { path: "privacy", element: <Privacy /> },
 
-        // Login + Signup بيتشاركوا نفس الـ AuthLayout (ده اللي بيخلّي الانتقال بينهم متحرك)
+        // Login and Signup share AuthLayout so the switch between them animates.
         {
           element: (
             <LoginProtect>
@@ -102,9 +102,7 @@ const router = createBrowserRouter(
       ],
     },
   ],
-  {
-    basename: "/Social-madia-app",
-  },
+  { basename },
 );
 
 function App() {
@@ -112,7 +110,18 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TokenContextProvider>
         <UserContextProvider>
-          <Toaster />
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              style: {
+                background: "var(--surface)",
+                color: "var(--ink)",
+                border: "1px solid var(--line)",
+                borderRadius: "var(--r-md)",
+                fontSize: "0.875rem",
+              },
+            }}
+          />
           <RouterProvider router={router} />
         </UserContextProvider>
       </TokenContextProvider>

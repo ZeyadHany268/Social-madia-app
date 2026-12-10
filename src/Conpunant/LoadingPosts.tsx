@@ -4,7 +4,7 @@ export default function LoadingPosts({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="surface card overflow-hidden p-5">
           <div className="flex items-center gap-3">
-            <div className="skeleton h-11 w-11 rounded-full" />
+            <div className="skeleton h-10 w-10 rounded-full" />
             <div className="space-y-2">
               <div className="skeleton h-3.5 w-28 rounded-full" />
               <div className="skeleton h-3 w-20 rounded-full" />
@@ -14,7 +14,7 @@ export default function LoadingPosts({ count = 3 }: { count?: number }) {
             <div className="skeleton h-3.5 w-full rounded-full" />
             <div className="skeleton h-3.5 w-4/5 rounded-full" />
           </div>
-          <div className="skeleton mt-4 h-44 w-full rounded-2xl" />
+          <div className="skeleton mt-4 h-40 w-full rounded-xl" />
         </div>
       ))}
     </div>

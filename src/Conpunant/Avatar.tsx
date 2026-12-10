@@ -18,10 +18,13 @@ export default function Avatar({ src, name = "", size = 40, ring = false, classN
       <img
         src={src}
         alt={name}
+        width={size}
+        height={size}
         style={style}
         className={`avatar ${className}`}
         onError={() => setFailed(true)}
         loading="lazy"
+        decoding="async"
       />
     ) : (
       <span
