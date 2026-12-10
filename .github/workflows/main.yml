@@ -28,11 +28,19 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
       - name: Install dependencies
         run: npm ci
 
+      # Pages serves the site from /<repo>/, so the asset paths and the router
+      # basename have to carry that prefix. Without it every /assets/* request
+      # 404s and the page renders blank.
       - name: Build
         run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

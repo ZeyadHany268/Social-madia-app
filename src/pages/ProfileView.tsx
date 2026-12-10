@@ -39,7 +39,7 @@ export default function ProfileView({ user, isMe, posts, postsLoading, postsErro
     <div className="mx-auto w-full max-w-[912px] px-4 py-6">
       {/* Header */}
       <section className="surface card overflow-hidden">
-        <div className="bg-brand-gradient relative h-32 overflow-hidden sm:h-40">
+        <div className="cover-wash relative h-32 overflow-hidden sm:h-40">
           {user.cover ? (
             <img src={user.cover} alt="" width={1200} height={320} className="h-full w-full object-cover" />
           ) : (

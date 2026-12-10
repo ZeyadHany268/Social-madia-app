@@ -27,6 +27,11 @@ export default function GetSinglePost() {
       {!isLoading && !isError && !post && (
         <ErrorState title="This post is gone" message="It may have been deleted by its author." onRetry={() => refetch()} />
       )}
+      {post && (
+        <h1 className="sr-only">
+          {post.user?.name ? `Post by ${post.user.name}` : "Post"}
+        </h1>
+      )}
       {post && <PostCard key={post._id} post={post} isSinglePost />}
     </div>
   );

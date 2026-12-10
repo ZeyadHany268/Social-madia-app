@@ -6,7 +6,7 @@
 
 Share posts, follow people, comment, bookmark, and stay up to date with real-time-style notifications — all wrapped in a clean UI with dark mode.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_App-2ea44f?style=for-the-badge&logo=githubpages&logoColor=white)](https://zeyadhany268.github.io/Social-madia-app/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_App-2ea44f?style=for-the-badge&logo=vercel&logoColor=white)](https://social-madia-app-mauve.vercel.app/)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white)
@@ -21,19 +21,7 @@ Share posts, follow people, comment, bookmark, and stay up to date with real-tim
 
 ## 📸 Preview
 
-> Add your screenshots or a GIF to a `docs/` folder and update the paths below.
-
-<div align="center">
-
-| Feed | Profile |
-| :---: | :---: |
-| ![Feed](docs/feed.png) | ![Profile](docs/profile.png) |
-
-| Dark Mode | Notifications |
-| :---: | :---: |
-| ![Dark mode](docs/dark.png) | ![Notifications](docs/notifications.png) |
-
-</div>
+Screenshots of the current UI live in the pull requests; add your own under `docs/` if you want them in this README.
 
 ---
 
@@ -83,10 +71,10 @@ Share posts, follow people, comment, bookmark, and stay up to date with real-tim
 | **Server state** | TanStack Query (React Query) |
 | **HTTP client** | Axios |
 | **Forms & validation** | React Hook Form, Zod, `@hookform/resolvers` |
-| **Styling** | Tailwind CSS v4, Flowbite React, `clsx`, `tailwind-merge` |
+| **Styling** | Tailwind CSS v4, Flowbite React (Vite/Tailwind plugin) |
 | **Animation** | Framer Motion |
 | **Icons** | Lucide React, React Icons |
-| **Notifications** | React Hot Toast, Sonner |
+| **Notifications** | React Hot Toast |
 | **Linting** | Oxlint |
 | **CI/CD** | GitHub Actions → GitHub Pages |
 
@@ -113,7 +101,7 @@ src/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) **v22** (recommended)
+- [Node.js](https://nodejs.org/) **v20.19 or newer** (v22 recommended)
 - npm
 
 ### Installation
@@ -134,7 +122,7 @@ npm run dev
 
 Then open the local URL printed in your terminal (usually `http://localhost:5173`).
 
-> **Note:** the app is configured with the base path `/Social-madia-app` for GitHub Pages, so open the app under that path if the root URL shows nothing.
+> The dev server and `npm run preview` serve the app from the domain root. The GitHub Pages build is the only one that runs under a sub-path (`/Social-madia-app/`), and the workflow sets that prefix itself.
 
 ### Available Scripts
 
@@ -155,9 +143,15 @@ The app talks to the **Route Posts API** (`https://route-posts.routemisr.com`) t
 
 ## ☁️ Deployment
 
-Every push to `main` triggers the **Deploy Vite App** GitHub Actions workflow, which installs dependencies, builds the project, and publishes the `dist` folder to **GitHub Pages**.
+The app is a single-page app, so every host has to answer unknown paths with `index.html`. All three configs are in the repo:
 
-To enable it on your own fork: **Settings → Pages → Source → GitHub Actions**.
+| Host | File | What it does |
+| --- | --- | --- |
+| Vercel | [`vercel.json`](vercel.json) | rewrites every path to `/index.html` |
+| Netlify | [`public/_redirects`](public/_redirects) | `/* /index.html 200` |
+| GitHub Pages | [`.github/workflows/main.yml`](.github/workflows/main.yml) | builds with `VITE_BASE=/<repo>/`; `scripts/postbuild.mjs` writes a `404.html` that restores deep links |
+
+To deploy on Pages: **Settings → Pages → Source: GitHub Actions**. Any other host just needs `npm run build` and the `dist` folder.
 
 ---
 

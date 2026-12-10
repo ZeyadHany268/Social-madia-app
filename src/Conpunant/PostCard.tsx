@@ -119,7 +119,7 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
             <button
               type="button"
               onClick={() => setLikesOpen(true)}
-              className="rounded transition-colors hover:text-ink hover:underline"
+              className="-mx-1 rounded px-1 py-0.5 transition-colors hover:text-ink hover:underline"
             >
               <span className="font-semibold text-ink">{likesCount}</span> {likesCount === 1 ? "like" : "likes"}
             </button>
@@ -151,17 +151,17 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
             <motion.span key={String(liked)} initial={{ scale: liked ? 0.5 : 1 }} animate={{ scale: 1 }} transition={pop} className="grid">
               <Heart className="h-[18px] w-[18px]" fill={liked ? "currentColor" : "none"} />
             </motion.span>
-            <span>Like</span>
+            <span className="action-label">Like</span>
           </button>
 
-          <Link to={`/getsinglePost/${post._id}`} className="action">
+          <Link to={`/getsinglePost/${post._id}`} className="action" aria-label="Comment">
             <MessageCircle className="h-[18px] w-[18px]" />
-            <span>Comment</span>
+            <span className="action-label">Comment</span>
           </Link>
 
-          <button type="button" className="action" onClick={() => setShareOpen(true)}>
+          <button type="button" className="action" onClick={() => setShareOpen(true)} aria-label="Share">
             <Share2 className="h-[18px] w-[18px]" />
-            <span>Share</span>
+            <span className="action-label">Share</span>
           </button>
         </div>
 
