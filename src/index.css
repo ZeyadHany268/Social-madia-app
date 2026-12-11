@@ -566,3 +566,136 @@ h1, h2, h3, h4 {
   }
   .page-in { animation: none; }
 }
+
+/* ============================================================
+   Restored from fa12ae0 on Ziyad's request.
+   The page gradient treatment and the sliding tab bar come back
+   exactly as they were; the rest of the pass stays.
+   ============================================================ */
+
+/* page gradient — the ember wash behind every page */
+:root {
+  --glow:
+    radial-gradient(62rem 42rem at 6% -12%, rgba(117, 2, 15, 0.60), transparent 58%),
+    radial-gradient(54rem 38rem at 102% -4%, rgba(81, 8, 13, 0.55), transparent 60%),
+    radial-gradient(46rem 34rem at 50% 118%, rgba(43, 3, 7, 0.85), transparent 62%),
+    linear-gradient(180deg, #1c181d 0%, #141115 55%, #100d11 100%);
+}
+
+[data-theme="light"] {
+  --glow:
+    radial-gradient(58rem 40rem at 4% -14%, rgba(117, 2, 15, 0.09), transparent 58%),
+    radial-gradient(48rem 32rem at 102% -6%, rgba(221, 125, 133, 0.16), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 120%, rgba(117, 2, 15, 0.05), transparent 62%),
+    linear-gradient(180deg, #fbf8f8 0%, #f7f3f3 48%, #f2ecec 100%);
+}
+
+/* cards: the original sheen (gradient kept, per-card blur still off) */
+.surface {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.062) 0%, rgba(255, 255, 255, 0.022) 46%, rgba(117, 2, 15, 0.06) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 24px 60px -38px rgba(0, 0, 0, 0.95),
+    0 2px 10px -6px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="light"] .surface {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.82) 100%);
+  border: 1px solid rgba(25, 23, 27, 0.08);
+  box-shadow:
+    0 22px 54px -40px rgba(60, 20, 25, 0.55),
+    0 2px 10px -6px rgba(60, 20, 25, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* header */
+.glass {
+  background: rgba(22, 17, 21, 0.62);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+[data-theme="light"] .glass {
+  background: rgba(255, 253, 253, 0.80);
+  border-bottom: 1px solid rgba(25, 23, 27, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+header nav a[aria-current="page"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+[data-theme="light"] header nav a[aria-current="page"] {
+  background: #ffffff;
+  color: #19171b;
+  box-shadow: 0 1px 2px rgba(60, 20, 25, 0.14), inset 0 0 0 1px rgba(25, 23, 27, 0.07);
+}
+
+/* primary button */
+.btn-primary {
+  background: linear-gradient(180deg, #8b0412 0%, #75020f 46%, #51080d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 26px -14px rgba(117, 2, 15, 0.95),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #a30617 0%, #86030f 46%, #5d0a10 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 18px 38px -16px rgba(163, 6, 23, 0.95),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+}
+[data-theme="light"] .btn-primary {
+  background: linear-gradient(180deg, #8c0413 0%, #75020f 55%, #5d0a10 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 24px -16px rgba(117, 2, 15, 0.85),
+    0 1px 2px rgba(60, 20, 25, 0.18);
+}
+[data-theme="light"] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #a30617 0%, #86030f 55%, #6a0b11 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 16px 32px -18px rgba(163, 6, 23, 0.85),
+    0 2px 6px rgba(60, 20, 25, 0.2);
+}
+
+/* brand mark + avatar ring */
+.bg-brand-gradient {
+  background-image: linear-gradient(140deg, #75020f 0%, #51080d 52%, #2b0307 100%);
+}
+.avatar-ring {
+  background: conic-gradient(from 200deg, #75020f, #dd7d85, #51080d, #75020f);
+}
+.auth-brand-chip {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.40),
+    0 10px 26px -14px rgba(0, 0, 0, 0.75);
+}
+
+/* auth tab bar — the sliding indicator, original easing */
+.auth-tabs {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+[data-theme="light"] .auth-tabs {
+  background: rgba(25, 23, 27, 0.05);
+  border-color: rgba(25, 23, 27, 0.07);
+}
+.auth-tabs-indicator {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 8px 20px -14px rgba(0, 0, 0, 0.9);
+  transition: transform 0.42s cubic-bezier(0.34, 1.28, 0.64, 1);
+}
+[data-theme="light"] .auth-tabs-indicator {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(60, 20, 25, 0.16), inset 0 0 0 1px rgba(25, 23, 27, 0.07);
+}
+.auth-swap {
+  transition: height 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
