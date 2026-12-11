@@ -8,7 +8,7 @@ export default function MiniProfileCard() {
 
   return (
     <div className="surface card overflow-hidden">
-      <div className="cover-wash relative h-16 overflow-hidden">
+      <div className="bg-brand-gradient relative h-16 overflow-hidden">
         {user?.cover && (
           <img src={user.cover} alt="" width={400} height={128} className="h-full w-full object-cover" />
         )}

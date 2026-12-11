@@ -180,11 +180,6 @@ h1, h2, h3, h4 {
   background-image: linear-gradient(140deg, var(--brand) 0%, var(--brand-2) 100%);
 }
 /* Profile covers: a tint of the accent over the surface, not a red slab. */
-.cover-wash {
-  background-image:
-    radial-gradient(120% 140% at 88% -20%, color-mix(in srgb, var(--brand) 42%, transparent), transparent 62%),
-    linear-gradient(150deg, var(--surface-2), var(--surface-3));
-}
 
 /* ---------- surfaces ---------- */
 .surface {
@@ -376,11 +371,17 @@ h1, h2, h3, h4 {
 /* ---------- auth ---------- */
 .auth-panel {
   isolation: isolate;
-  background-color: #2a0a08;
+  background-color: #51080d;
   background-image:
-    radial-gradient(90% 70% at 92% 0%, rgba(217, 45, 32, 0.55) 0%, transparent 62%),
-    linear-gradient(158deg, #3d0d0a 0%, #2a0a08 55%, #180605 100%);
+    radial-gradient(62% 48% at 86% 2%, rgba(221, 125, 133, 0.26) 0%, rgba(221, 125, 133, 0) 64%),
+    radial-gradient(52% 42% at 4% 88%, rgba(43, 3, 7, 0.85) 0%, rgba(43, 3, 7, 0) 72%),
+    radial-gradient(90% 70% at 50% 118%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 66%),
+    linear-gradient(158deg, #a30617 0%, #8b0412 22%, #75020f 44%, #51080d 72%, #2b0307 100%);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 140px rgba(43, 3, 7, 0.45);
 }
 
 .auth-panel-arcs {
@@ -389,12 +390,12 @@ h1, h2, h3, h4 {
   z-index: 0;
   pointer-events: none;
   background-image: repeating-radial-gradient(
-    circle at 108% 4%,
-    rgba(255, 255, 255, 0.1) 0 1.5px,
-    transparent 1.5px 48px
+    circle at 110% 2%,
+    rgba(255, 255, 255, 0.11) 0 1.5px,
+    rgba(255, 255, 255, 0) 1.5px 44px
   );
-  -webkit-mask-image: radial-gradient(circle at 108% 4%, #000 0 56%, transparent 78%);
-  mask-image: radial-gradient(circle at 108% 4%, #000 0 56%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 110% 2%, #000 0 58%, transparent 76%);
+  mask-image: radial-gradient(circle at 110% 2%, #000 0 58%, transparent 76%);
 }
 
 .auth-panel-grain { display: none; }
