@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import {
   AnimatePresence,
@@ -7,7 +7,8 @@ import {
   type Variants,
 } from "framer-motion";
 import { Sparkles } from "lucide-react";
-import AuroraScene from "./AuroraScene";
+// three.js is heavy: the scene loads only on the auth screens, never with the feed.
+const AuroraScene = lazy(() => import("./AuroraScene"));
 
 const copy = {
   login: {
@@ -92,7 +93,11 @@ export default function AuthLayout() {
       <div className="flex min-h-dvh items-center justify-center px-4 py-10">
         <div className="surface grid w-full max-w-[980px] overflow-hidden rounded-2xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <aside className="auth-panel auth-panel--mobile relative flex flex-col justify-between overflow-hidden px-5 pb-6 pt-4 text-white lg:hidden">
-            {!wide && <AuroraScene variant="panel" />}
+            {!wide && (
+              <Suspense fallback={null}>
+                <AuroraScene variant="panel" />
+              </Suspense>
+            )}
             <span aria-hidden className="auth-deco auth-panel-arcs" />
             <span aria-hidden className="auth-deco auth-panel-grain" />
             <Link to="/" className="auth-panel-top flex items-center gap-2.5">
@@ -116,7 +121,11 @@ export default function AuthLayout() {
           </aside>
           {/* Brand panel */}
           <aside className="auth-panel relative hidden flex-col justify-between gap-10 overflow-hidden p-10 text-white lg:flex">
-            {wide && <AuroraScene variant="panel" />}
+            {wide && (
+              <Suspense fallback={null}>
+                <AuroraScene variant="panel" />
+              </Suspense>
+            )}
             <span aria-hidden className="auth-deco auth-panel-arcs" />
             <span aria-hidden className="auth-deco auth-panel-grain" />
             <Link to="/" className="auth-panel-top flex items-center gap-3">
