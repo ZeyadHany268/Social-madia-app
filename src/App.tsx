@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Signup from "./pages/Signup";
 import Layout from "./pages/Layout";
@@ -16,9 +17,12 @@ import UserProfile from "./pages/UserProfile";
 import Bookmarks from "./pages/Bookmarks";
 import Notifications from "./pages/Notifications";
 import Terms from "./pages/Terms";
-import Contact from "./pages/Contact";
 import Privacy from "./pages/Privacy";
 import { Toaster } from "react-hot-toast";
+
+// The contact page carries a three.js scene, so it loads as its own chunk: the
+// rest of the app should not pay for a page most visitors never open.
+const Contact = lazy(() => import("./pages/Contact"));
 
 const queryClient = new QueryClient();
 
@@ -82,7 +86,14 @@ const router = createBrowserRouter(
           ),
         },
         { path: "terms", element: <Terms /> },
-        { path: "contact", element: <Contact /> },
+        {
+          path: "contact",
+          element: (
+            <Suspense fallback={null}>
+              <Contact />
+            </Suspense>
+          ),
+        },
         { path: "privacy", element: <Privacy /> },
 
         // Login and Signup share AuthLayout so the switch between them animates.
