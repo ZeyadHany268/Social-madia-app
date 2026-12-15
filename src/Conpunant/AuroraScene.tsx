@@ -132,7 +132,7 @@ export default function AuroraScene() {
       if (aspect < 1) {
         camera.fov = 66;
         camera.position.set(0, 0.9, 11.5);
-        camera.lookAt(0, 5.6, 0);
+        camera.lookAt(0, 1.2, 0);
       } else {
         camera.fov = 52;
         camera.position.set(0, 2.4, 9.5);
@@ -232,6 +232,31 @@ export default function AuroraScene() {
     waterBase.position.set(0, -0.55, -8);
     scene.add(waterBase);
 
+    // Portrait shows a narrow vertical slice, so the sky is lifted into the top of
+    // the frame where the card is not sitting. Desktop keeps the horizon in view.
+    let auroraBaseY = 10.0;
+    const layoutScene = () => {
+      const portrait = host.clientWidth < host.clientHeight;
+      if (portrait) {
+        // Narrow vertical slice: widen the visible part of the curtain pattern and
+        // push the band into the top quarter of the frame, above the card.
+        aurora.scale.set(0.35, 1.6, 1);
+        auroraBaseY = 21.4;
+        stars.position.y = 12;
+        glow.position.y = 10.4;
+        glow.scale.set(0.35, 1.4, 1);
+      } else {
+        aurora.scale.set(1, 1, 1);
+        auroraBaseY = 10.0;
+        stars.position.y = 0;
+        glow.position.y = 3.0;
+        glow.scale.set(1, 1, 1);
+      }
+      aurora.position.y = auroraBaseY;
+      water.visible = !portrait;
+    };
+    layoutScene();
+
     // Scroll drives the camera; the scene stays fixed behind the page.
     const triggers: ScrollTrigger[] = [];
     if (!reduced) {
@@ -244,7 +269,7 @@ export default function AuroraScene() {
           animation: gsap
             .timeline()
             .to(camera.position, { z: camera.position.z * 0.8, ease: "none" }, 0)
-            .to(aurora.position, { y: 7.2, ease: "none" }, 0)
+            .to(aurora.position, { y: auroraBaseY - 2.8, ease: "none" }, 0)
             .to(stars.rotation, { z: 0.12, ease: "none" }, 0),
         }),
       );
@@ -272,6 +297,7 @@ export default function AuroraScene() {
       renderer.setSize(w, h);
       camera.aspect = w / h;
       frameCamera();
+      layoutScene();
       if (reduced) renderer.render(scene, camera);
     };
     window.addEventListener("resize", onResize);

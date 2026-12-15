@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import AuroraScene from "../Conpunant/AuroraScene";
 import "./contact.css";
@@ -6,6 +7,21 @@ const REPO = "https://github.com/ZeyadHany268/Social-madia-app";
 const ISSUES = `${REPO}/issues/new`;
 
 export default function Contact() {
+  // The page is always dark; without this the root background shows in the
+  // scrollbar gutter as a light strip.
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.backgroundColor;
+    const prevBody = body.style.backgroundColor;
+    html.style.backgroundColor = "#0a0709";
+    body.style.backgroundColor = "#0a0709";
+    return () => {
+      html.style.backgroundColor = prevHtml;
+      body.style.backgroundColor = prevBody;
+    };
+  }, []);
+
   return (
     <div className="contact-page">
       <AuroraScene />
