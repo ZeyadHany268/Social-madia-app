@@ -1,5 +1,6 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { aurora } from "../Conpunant/auroraBus";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -48,6 +49,8 @@ export default function Login() {
         setErrorMessage(
           error.response?.data?.message || "An error occurred during sign in.",
         );
+        // A rejected sign-in drops the sky: the scene answers the failure too.
+        aurora.emit("error");
       })
       .finally(() => {
         setIsLoading(false);

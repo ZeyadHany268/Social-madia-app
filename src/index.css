@@ -400,7 +400,18 @@ h1, h2, h3, h4 {
 
 .auth-panel-grain { display: none; }
 
-.auth-panel > *:not(.auth-deco) { position: relative; z-index: 1; }
+.auth-panel > *:not(.auth-deco):not(.aurora-canvas) { position: relative; z-index: 1; }
+
+/* The aurora sits inside the panel, under the arcs and the copy. */
+.aurora-canvas--panel {
+  position: absolute;
+  inset: 0;
+  background: none;
+}
+.aurora-canvas--panel canvas { display: block; width: 100%; height: 100%; }
+
+/* On a phone the panel is a hero above the form, so the sky has room. */
+.auth-panel--mobile { min-height: 212px; }
 .auth-panel-top { align-self: flex-start; }
 
 .auth-brand-chip {

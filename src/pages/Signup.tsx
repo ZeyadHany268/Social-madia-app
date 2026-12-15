@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { aurora } from "../Conpunant/auroraBus";
 import {
   User,
   Mail,
@@ -59,6 +60,8 @@ export default function Signup() {
           error.response?.data?.message ||
             "An error occurred during registration.",
         );
+        // A rejected sign-up drops the sky: the scene answers the failure too.
+        aurora.emit("error");
       })
       .finally(() => {
         setIsLoading(false);
@@ -95,6 +98,7 @@ export default function Signup() {
           id="name"
           type="text"
           label="Full name"
+          tone="name"
           placeholder="John Doe"
           icon={<User className="h-4 w-4" />}
           error={errors.name?.message}
@@ -116,6 +120,7 @@ export default function Signup() {
             id="dateOfBirth"
             type="date"
             label="Date of birth"
+            tone="name"
             icon={<Calendar className="h-4 w-4" />}
             error={errors.dateOfBirth?.message}
             {...register("dateOfBirth")}

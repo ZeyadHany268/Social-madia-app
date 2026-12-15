@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { aurora as auroraBus, type AuroraTone } from "./auroraBus";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,6 +31,11 @@ const AURORA_FRAG = /* glsl */ `
   uniform vec3 uColB;
   uniform vec3 uColC;
   uniform vec3 uColD;
+  uniform float uPulse;
+  uniform float uPulseX;
+  uniform vec3 uPulseTone;
+  uniform float uFocus;
+  uniform float uGain;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -78,12 +84,23 @@ const AURORA_FRAG = /* glsl */ `
     float alpha = band * curtain * (0.55 + 0.85 * base);
     alpha += filaments * band * 0.35;
 
+    // Typing response: a filament of light where the person is writing. It is
+    // brightest low in the band and broken up by the curtain so it reads as
+    // light, not as a bar.
+    float dx = uv.x - uPulseX;
+    float core = exp(-dx * dx * 700.0);
+    float halo = exp(-dx * dx * 45.0) * 0.45;
+    float rise = 1.0 - smoothstep(0.18, 0.78, uv.y);
+    float pulse = (core + halo) * uPulse * band * rise * (0.55 + 0.75 * curtain);
+    col = mix(col, uPulseTone, clamp(pulse * 1.05, 0.0, 1.0));
+    alpha += pulse * 0.6;
+
     if (uReflect > 0.5) {
       float ripple = 0.5 + 0.5 * sin(uv.y * 120.0 + uTime * 1.4 + folds * 8.0);
       alpha *= 0.30 * ripple;
     }
 
-    gl_FragColor = vec4(col * (1.55 + 2.0 * curtain), clamp(alpha * 1.8, 0.0, 1.0));
+    gl_FragColor = vec4(col * (1.55 + 2.0 * curtain + uFocus * 0.45) * uGain, clamp(alpha * 1.8 * uGain, 0.0, 1.0));
   }
 `;
 
@@ -106,7 +123,14 @@ function ridgeGeometry(width: number, depth: number, segX: number, segZ: number,
   return geo;
 }
 
-export default function AuroraScene() {
+type AuroraSceneProps = {
+  // "page" fills the viewport and scrolls with the document; "panel" sits inside
+  // a container, which is what the auth screens use.
+  variant?: "page" | "panel";
+  className?: string;
+};
+
+export default function AuroraScene({ variant = "page", className }: AuroraSceneProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -115,10 +139,10 @@ export default function AuroraScene() {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.setSize(host.clientWidth, host.clientHeight);
-    renderer.setClearColor(new THREE.Color(SKY), 1);
+    renderer.setClearColor(new THREE.Color(SKY), variant === "panel" ? 0 : 1);
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -153,6 +177,11 @@ export default function AuroraScene() {
         uColB: { value: COL_B },
         uColC: { value: COL_C },
         uColD: { value: COL_D },
+        uPulse: { value: 0 },
+        uPulseX: { value: 0.5 },
+        uPulseTone: { value: new THREE.Color("#f5b544") },
+        uFocus: { value: 0 },
+        uGain: { value: variant === "panel" ? 1.45 : 1.0 },
       },
       transparent: true,
       depthWrite: false,
@@ -237,7 +266,22 @@ export default function AuroraScene() {
     let auroraBaseY = 10.0;
     const layoutScene = () => {
       const portrait = host.clientWidth < host.clientHeight;
-      if (portrait) {
+      const isPanel = variant === "panel";
+
+      // The panel is a window onto the sky, not a landscape: the ridges would
+      // cut across the copy and swamp the panel's own gradient.
+      far.visible = !isPanel;
+      near.visible = !isPanel;
+      water.visible = !isPanel && !portrait;
+      waterBase.visible = !isPanel && !portrait;
+
+      if (isPanel) {
+        aurora.scale.set(0.5, 1.9, 1);
+        auroraBaseY = 10.5;
+        stars.position.y = 5;
+        glow.position.y = 6.5;
+        glow.scale.set(0.6, 1.4, 1);
+      } else if (portrait) {
         // Narrow vertical slice: widen the visible part of the curtain pattern and
         // push the band into the top quarter of the frame, above the card.
         aurora.scale.set(0.35, 1.6, 1);
@@ -253,13 +297,38 @@ export default function AuroraScene() {
         glow.scale.set(1, 1, 1);
       }
       aurora.position.y = auroraBaseY;
-      water.visible = !portrait;
     };
     layoutScene();
 
+    // Typing: each keystroke ignites a filament, focus lifts the whole sky.
+    const pulseTone = new THREE.Color("#f5b544");
+    let pulse = 0;
+    let pulseX = 0.5;
+    let focus = 0;
+    let focusTarget = 0;
+    const toneColour = (tone: AuroraTone) => {
+      if (tone === "password") return "#ff8f87";
+      if (tone === "error") return "#ff5a4d";
+      if (tone === "name") return "#ffb27a";
+      return "#f5b544";
+    };
+    const unsubscribe = auroraBus.subscribe(({ tone, x }) => {
+      if (tone === "focus") {
+        focusTarget = 1;
+        return;
+      }
+      if (tone === "blur") {
+        focusTarget = 0;
+        return;
+      }
+      pulse = 1;
+      pulseX = x;
+      pulseTone.set(toneColour(tone));
+    });
+
     // Scroll drives the camera; the scene stays fixed behind the page.
     const triggers: ScrollTrigger[] = [];
-    if (!reduced) {
+    if (!reduced && variant === "page") {
       triggers.push(
         ScrollTrigger.create({
           trigger: document.documentElement,
@@ -277,8 +346,21 @@ export default function AuroraScene() {
 
     let raf = 0;
     const clock = new THREE.Clock();
+    let last = 0;
     const render = () => {
       const t = clock.getElapsedTime();
+      const dt = Math.min(0.05, t - last);
+      last = t;
+      pulse = Math.max(0, pulse - dt * 1.4);
+      focus += (focusTarget - focus) * Math.min(1, dt * 7);
+      auroraMat.uniforms.uPulse.value = pulse;
+      auroraMat.uniforms.uPulseX.value = pulseX;
+      auroraMat.uniforms.uPulseTone.value = pulseTone;
+      auroraMat.uniforms.uFocus.value = focus;
+      waterMat.uniforms.uPulse.value = pulse * 0.6;
+      waterMat.uniforms.uPulseX.value = pulseX;
+      waterMat.uniforms.uPulseTone.value = pulseTone;
+      waterMat.uniforms.uFocus.value = focus * 0.5;
       auroraMat.uniforms.uTime.value = t;
       waterMat.uniforms.uTime.value = t * 0.8;
       if (!reduced) {
@@ -315,6 +397,7 @@ export default function AuroraScene() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
+      unsubscribe();
       triggers.forEach((t) => t.kill());
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
@@ -328,5 +411,11 @@ export default function AuroraScene() {
     };
   }, []);
 
-  return <div ref={hostRef} className="aurora-canvas" aria-hidden="true" />;
+  return (
+    <div
+      ref={hostRef}
+      className={`aurora-canvas ${variant === "panel" ? "aurora-canvas--panel" : ""} ${className ?? ""}`.trim()}
+      aria-hidden="true"
+    />
+  );
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import {
   AnimatePresence,
@@ -7,6 +7,7 @@ import {
   type Variants,
 } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import AuroraScene from "./AuroraScene";
 
 const copy = {
   login: {
@@ -52,6 +53,16 @@ export default function AuthLayout() {
   const swapRef = useRef<HTMLDivElement | null>(null);
   const [swapHeight, setSwapHeight] = useState<number | undefined>(undefined);
 
+  // One scene at a time: the two panels are separate DOM nodes, and two WebGL
+  // contexts would burn frames for a canvas nobody can see.
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setWide(query.matches);
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
   useLayoutEffect(() => {
     const wrap = swapRef.current;
     if (!wrap) return;
@@ -80,7 +91,8 @@ export default function AuthLayout() {
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh items-center justify-center px-4 py-10">
         <div className="surface grid w-full max-w-[980px] overflow-hidden rounded-2xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <aside className="auth-panel relative flex items-center overflow-hidden px-5 py-4 text-white lg:hidden">
+          <aside className="auth-panel auth-panel--mobile relative flex flex-col justify-between overflow-hidden px-5 pb-6 pt-4 text-white lg:hidden">
+            {!wide && <AuroraScene variant="panel" />}
             <span aria-hidden className="auth-deco auth-panel-arcs" />
             <span aria-hidden className="auth-deco auth-panel-grain" />
             <Link to="/" className="auth-panel-top flex items-center gap-2.5">
@@ -89,9 +101,22 @@ export default function AuthLayout() {
               </span>
               <span className="font-display text-lg">Connect</span>
             </Link>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={pathname}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22 }}
+              >
+                <h2 className="auth-panel-title font-display text-xl leading-tight">{c.title}</h2>
+                <p className="mt-1 text-sm text-white/80">{c.text}</p>
+              </motion.div>
+            </AnimatePresence>
           </aside>
           {/* Brand panel */}
           <aside className="auth-panel relative hidden flex-col justify-between gap-10 overflow-hidden p-10 text-white lg:flex">
+            {wide && <AuroraScene variant="panel" />}
             <span aria-hidden className="auth-deco auth-panel-arcs" />
             <span aria-hidden className="auth-deco auth-panel-grain" />
             <Link to="/" className="auth-panel-top flex items-center gap-3">
