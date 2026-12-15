@@ -314,6 +314,11 @@ export default function AuroraScene({ variant = "page", bold = false, className 
         void main() {
           float d = distance(vUv, vec2(0.5, 0.0));
           float a = smoothstep(0.62, 0.0, d) * 0.55;
+          // Fade to nothing at every edge of the plane: a hard plane edge reads as
+          // a horizontal cut across the panel where the light stops dead.
+          a *= smoothstep(0.0, 0.34, vUv.y);
+          a *= smoothstep(1.0, 0.92, vUv.y);
+          a *= smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
           vec3 c = mix(uColB, uColC, smoothstep(0.0, 0.45, vUv.y));
           gl_FragColor = vec4(c, a);
         }

@@ -106,6 +106,7 @@ export default function AuthLayout({ panel = "bold" }: AuthLayoutProps) {
             )}
             <span aria-hidden className="auth-deco auth-panel-arcs" />
             <span aria-hidden className="auth-deco auth-panel-grain" />
+            <span aria-hidden className="auth-deco auth-panel-scrim" />
             <Link to="/" className="auth-panel-top flex items-center gap-2.5">
               <span className="auth-brand-chip grid h-9 w-9 place-items-center rounded-xl">
                 <Sparkles className="h-4 w-4" />
@@ -134,6 +135,7 @@ export default function AuthLayout({ panel = "bold" }: AuthLayoutProps) {
             )}
             <span aria-hidden className="auth-deco auth-panel-arcs" />
             <span aria-hidden className="auth-deco auth-panel-grain" />
+            <span aria-hidden className="auth-deco auth-panel-scrim" />
             <Link to="/" className="auth-panel-top flex items-center gap-3">
               <span className="auth-brand-chip grid h-10 w-10 place-items-center rounded-xl">
                 <Sparkles className="h-5 w-5" />
