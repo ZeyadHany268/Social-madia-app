@@ -16,6 +16,7 @@ import UserProfile from "./pages/UserProfile";
 import Bookmarks from "./pages/Bookmarks";
 import Notifications from "./pages/Notifications";
 import Terms from "./pages/Terms";
+import Contact from "./pages/Contact";
 import Privacy from "./pages/Privacy";
 import { Toaster } from "react-hot-toast";
 
@@ -81,6 +82,7 @@ const router = createBrowserRouter(
           ),
         },
         { path: "terms", element: <Terms /> },
+        { path: "contact", element: <Contact /> },
         { path: "privacy", element: <Privacy /> },
 
         // Login and Signup share AuthLayout so the switch between them animates.

@@ -15,6 +15,9 @@ export default function Footer() {
           <Link to="/privacy" className="transition-colors hover:text-ink">
             Privacy
           </Link>
+          <Link to="/contact" className="transition-colors hover:text-ink">
+            Contact
+          </Link>
         </div>
         <p>© {new Date().getFullYear()} Connect</p>
       </div>

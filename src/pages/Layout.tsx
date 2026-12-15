@@ -3,7 +3,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 // The auth screens own the whole viewport, so they render without the app chrome.
-const BARE = ["/login", "/signup"];
+const BARE = ["/login", "/signup", "/contact"];
 
 export default function Layout() {
   const { pathname } = useLocation();
