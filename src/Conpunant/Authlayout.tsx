@@ -41,7 +41,13 @@ function Frozen({ children }: { children: ReactNode }) {
   return <>{kept}</>;
 }
 
-export default function AuthLayout() {
+type AuthLayoutProps = {
+  // Preview-only switch so both treatments can be compared side by side. The
+  // app always renders the bold one.
+  panel?: "bold" | "quiet";
+};
+
+export default function AuthLayout({ panel = "bold" }: AuthLayoutProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const outlet = useOutlet();
@@ -92,10 +98,10 @@ export default function AuthLayout() {
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh items-center justify-center px-4 py-10">
         <div className="surface grid w-full max-w-[980px] overflow-hidden rounded-2xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <aside className="auth-panel auth-panel--mobile relative flex flex-col justify-between overflow-hidden px-5 pb-6 pt-4 text-white lg:hidden">
+          <aside className={`auth-panel auth-panel--mobile auth-panel--${panel} relative flex flex-col justify-between overflow-hidden px-5 pb-6 pt-4 text-white lg:hidden`}>
             {!wide && (
               <Suspense fallback={null}>
-                <AuroraScene variant="panel" />
+                <AuroraScene variant="panel" bold={panel === "bold"} />
               </Suspense>
             )}
             <span aria-hidden className="auth-deco auth-panel-arcs" />
@@ -120,10 +126,10 @@ export default function AuthLayout() {
             </AnimatePresence>
           </aside>
           {/* Brand panel */}
-          <aside className="auth-panel relative hidden flex-col justify-between gap-10 overflow-hidden p-10 text-white lg:flex">
+          <aside className={`auth-panel auth-panel--${panel} relative hidden flex-col justify-between gap-10 overflow-hidden p-10 text-white lg:flex`}>
             {wide && (
               <Suspense fallback={null}>
-                <AuroraScene variant="panel" />
+                <AuroraScene variant="panel" bold={panel === "bold"} />
               </Suspense>
             )}
             <span aria-hidden className="auth-deco auth-panel-arcs" />

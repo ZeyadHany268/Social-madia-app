@@ -52,14 +52,9 @@ export const LoginSchema = zod
       .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email address"),
     
 
-    password: zod
-      .string()
-      .nonempty("password is required")
-      .regex(
-        /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[#?!@$%^&*-]).{8,}$/,
-        `The password must be > 8 characters and contain: an uppercase letter + a lowercase letter + a number +
-a special character from the list above.`,
-      ),
+    // Login only checks that something was typed. Password rules belong on
+    // register; here the server says whether the password is wrong.
+    password: zod.string().min(1, "Password is required"),
   });
 
 export type LoginSchemaType = zod.infer<typeof LoginSchema>;

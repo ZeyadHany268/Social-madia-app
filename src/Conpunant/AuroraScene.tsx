@@ -14,6 +14,65 @@ const COL_D = new THREE.Color("#f5b544");
 
 const SKY = "#0a0709";
 
+
+// The curtain field is baked once into a small tiling texture. Sampling it is a
+// texture fetch instead of a dozen noise evaluations per pixel per frame, which
+// is what makes the motion smooth on a phone.
+const makeNoiseTexture = () => {
+  const S = 256;
+  const data = new Uint8Array(S * S * 4);
+  const hash = (x: number, y: number, seed: number) => {
+    const s = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const wrap = (n: number, period: number) => ((n % period) + period) % period;
+  const lattice = (x: number, y: number, period: number, seed: number) => hash(wrap(x, period), wrap(y, period), seed);
+  const vnoise = (x: number, y: number, period: number, seed: number) => {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const xf = x - xi;
+    const yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf);
+    const v = yf * yf * (3 - 2 * yf);
+    const a = lattice(xi, yi, period, seed);
+    const b = lattice(xi + 1, yi, period, seed);
+    const c = lattice(xi, yi + 1, period, seed);
+    const d = lattice(xi + 1, yi + 1, period, seed);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  };
+  const fbm = (u: number, v: number, cells: number, octaves: number, seed: number) => {
+    let sum = 0;
+    let amp = 0.5;
+    let norm = 0;
+    let c = cells;
+    for (let i = 0; i < octaves; i++) {
+      sum += amp * vnoise(u * c, v * c, c, seed + i * 7);
+      norm += amp;
+      amp *= 0.5;
+      c *= 2;
+    }
+    return sum / norm;
+  };
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = x / S;
+      const v = y / S;
+      const i = (y * S + x) * 4;
+      data[i] = Math.round(fbm(u, v, 4, 3, 1) * 255);
+      data[i + 1] = Math.round(fbm(u, v, 10, 3, 21) * 255);
+      data[i + 2] = Math.round(fbm(u, v, 6, 2, 41) * 255);
+      data[i + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+};
+
 const AURORA_VERT = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -36,9 +95,66 @@ const AURORA_FRAG = /* glsl */ `
   uniform vec3 uPulseTone;
   uniform float uFocus;
   uniform float uGain;
+  uniform sampler2D uNoise;
+
+  void main() {
+    vec2 uv = vUv;
+    // Slow on purpose: one broad curtain the eye can follow, not a field of
+    // filaments twitching at once.
+    float t = uTime * 0.014;
+
+    // Two samples of the baked field: the body of the curtain, and the vertical
+    // striation inside it.
+    float body = texture2D(uNoise, vec2(uv.x * 0.5 + t * 0.30, uv.y * 0.28 - t * 0.09)).r;
+    float grain = texture2D(uNoise, vec2(uv.x * 1.1 - t * 0.18, uv.y * 0.5 + t * 0.05)).g;
+
+    // One or two wide lobes with soft shoulders.
+    float curtain = smoothstep(0.38, 0.72, body * 0.90 + grain * 0.10);
+    float striation = smoothstep(0.30, 0.88, grain);
+
+    // Light lives in a band, dense at its base and gone by the top.
+    float band = smoothstep(0.12, 0.32, uv.y) * (1.0 - smoothstep(0.58, 0.98, uv.y));
+    float base = 1.0 - smoothstep(0.12, 0.60, uv.y);
+
+    vec3 col = mix(uColA, uColB, smoothstep(0.02, 0.42, uv.y));
+    col = mix(col, uColC, smoothstep(0.28, 0.70, uv.y) * 0.9);
+    col = mix(col, uColD, smoothstep(0.60, 0.95, uv.y) * 0.55);
+
+    float alpha = band * curtain * (0.58 + 0.72 * base);
+    alpha *= 0.72 + 0.28 * striation;
+
+    // Typing response: one strand of the curtain lights up where the person is
+    // writing. The narrow window keeps it vertical, and multiplying by the
+    // curtain's own field keeps its striation instead of laying a soft round
+    // glow on top.
+    float dx = uv.x - uPulseX;
+    float strand = exp(-dx * dx * 260.0);
+    float rise = 1.0 - smoothstep(0.10, 0.86, uv.y);
+    float pulse = uPulse * strand * band * rise * (0.30 + 1.15 * striation);
+    col = mix(col, uPulseTone, clamp(pulse * 1.2, 0.0, 1.0));
+    alpha += pulse * 0.85;
+
+    if (uReflect > 0.5) {
+      float ripple = 0.5 + 0.5 * sin(uv.y * 120.0 + uTime * 1.4 + body * 8.0);
+      alpha *= 0.30 * ripple;
+    }
+
+    gl_FragColor = vec4(col * (1.35 + 1.30 * curtain + uFocus * 0.35) * uGain, clamp(alpha * 1.75 * uGain, 0.0, 1.0));
+  }
+`;
+
+
+const HORIZON_FRAG = /* glsl */ `
+  precision highp float;
+  varying vec2 vUv;
+  uniform vec3 uSilhouette;
+  uniform vec3 uGlow;
+  uniform float uRidge;
+  uniform float uAmp;
+  uniform float uRimW;
+  uniform float uRimA;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-
   float noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -50,57 +166,21 @@ const AURORA_FRAG = /* glsl */ `
     );
   }
 
-  float fbm(vec2 p) {
-    float v = 0.0;
-    float a = 0.5;
-    for (int i = 0; i < 5; i++) {
-      v += a * noise(p);
-      p *= 2.03;
-      a *= 0.5;
-    }
-    return v;
-  }
-
   void main() {
-    vec2 uv = vUv;
-    float t = uTime * 0.05;
+    // A low skyline, jagged enough to read as ground and shallow enough to stay
+    // out of the copy.
+    float n = noise(vec2(vUv.x * 2.6, 0.5)) * 0.62
+            + noise(vec2(vUv.x * 6.5, 1.7)) * 0.26
+            + noise(vec2(vUv.x * 15.0, 2.9)) * 0.12;
+    float ridge = uRidge + (n - 0.5) * uAmp;
 
-    // Broad folds of the curtain.
-    float folds = fbm(vec2(uv.x * 2.6 + t * 0.7, uv.y * 1.1 - t * 0.5));
-    // Fine vertical filaments that make it read as light, not a wash.
-    float filaments = fbm(vec2(uv.x * 16.0 - t * 0.9, uv.y * 0.7 + t * 0.3));
-    filaments = pow(smoothstep(0.42, 0.95, filaments), 1.6);
+    float below = smoothstep(ridge + 0.003, ridge - 0.003, vUv.y);
+    // Light pooling along the top edge, the way the reference breaks light on a ridge.
+    float rim = exp(-pow((vUv.y - ridge) * uRimW, 2.0)) * uRimA;
 
-    float curtain = smoothstep(0.30, 0.86, folds * 0.85 + filaments * 0.45);
-
-    // Light lives in a band, dense at its base and gone by the top.
-    float band = smoothstep(0.16, 0.34, uv.y) * (1.0 - smoothstep(0.60, 0.97, uv.y));
-    float base = 1.0 - smoothstep(0.16, 0.62, uv.y);
-
-    vec3 col = mix(uColA, uColB, smoothstep(0.05, 0.45, uv.y));
-    col = mix(col, uColC, smoothstep(0.30, 0.72, uv.y) * 0.9);
-    col = mix(col, uColD, smoothstep(0.62, 0.95, uv.y) * 0.55);
-
-    float alpha = band * curtain * (0.55 + 0.85 * base);
-    alpha += filaments * band * 0.35;
-
-    // Typing response: a filament of light where the person is writing. It is
-    // brightest low in the band and broken up by the curtain so it reads as
-    // light, not as a bar.
-    float dx = uv.x - uPulseX;
-    float core = exp(-dx * dx * 700.0);
-    float halo = exp(-dx * dx * 45.0) * 0.45;
-    float rise = 1.0 - smoothstep(0.18, 0.78, uv.y);
-    float pulse = (core + halo) * uPulse * band * rise * (0.55 + 0.75 * curtain);
-    col = mix(col, uPulseTone, clamp(pulse * 1.05, 0.0, 1.0));
-    alpha += pulse * 0.6;
-
-    if (uReflect > 0.5) {
-      float ripple = 0.5 + 0.5 * sin(uv.y * 120.0 + uTime * 1.4 + folds * 8.0);
-      alpha *= 0.30 * ripple;
-    }
-
-    gl_FragColor = vec4(col * (1.55 + 2.0 * curtain + uFocus * 0.45) * uGain, clamp(alpha * 1.8 * uGain, 0.0, 1.0));
+    vec3 col = mix(uSilhouette, uGlow, below);
+    float a = max(below, rim);
+    gl_FragColor = vec4(col, a);
   }
 `;
 
@@ -127,10 +207,13 @@ type AuroraSceneProps = {
   // "page" fills the viewport and scrolls with the document; "panel" sits inside
   // a container, which is what the auth screens use.
   variant?: "page" | "panel";
+  // The bold panel runs the light against a near-black base with a horizon to
+  // land on; the quiet one keeps the old soft gradient and no landscape.
+  bold?: boolean;
   className?: string;
 };
 
-export default function AuroraScene({ variant = "page", className }: AuroraSceneProps) {
+export default function AuroraScene({ variant = "page", bold = false, className }: AuroraSceneProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -139,9 +222,20 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    renderer.setSize(host.clientWidth, host.clientHeight);
+    // The canvas is drawn below its CSS size and scaled up. The aurora is a soft
+    // field, so the upscale costs nothing the eye can see and buys the frame rate
+    // back on phones.
+    const RES_SCALE = 0.6;
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(1);
+    const fitRenderer = () => {
+      const w = Math.max(1, host.clientWidth);
+      const h = Math.max(1, host.clientHeight);
+      renderer.setSize(Math.round(w * RES_SCALE), Math.round(h * RES_SCALE), false);
+      renderer.domElement.style.width = "100%";
+      renderer.domElement.style.height = "100%";
+    };
+    fitRenderer();
     renderer.setClearColor(new THREE.Color(SKY), variant === "panel" ? 0 : 1);
     host.appendChild(renderer.domElement);
 
@@ -167,6 +261,7 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
     frameCamera();
 
     // Aurora
+    const noiseTexture = makeNoiseTexture();
     const auroraMat = new THREE.ShaderMaterial({
       vertexShader: AURORA_VERT,
       fragmentShader: AURORA_FRAG,
@@ -181,7 +276,8 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
         uPulseX: { value: 0.5 },
         uPulseTone: { value: new THREE.Color("#f5b544") },
         uFocus: { value: 0 },
-        uGain: { value: variant === "panel" ? 1.45 : 1.0 },
+        uGain: { value: variant === "panel" ? (bold ? 1.7 : 1.35) : 1.0 },
+        uNoise: { value: noiseTexture },
       },
       transparent: true,
       depthWrite: false,
@@ -261,6 +357,29 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
     waterBase.position.set(0, -0.55, -8);
     scene.add(waterBase);
 
+    // Horizon silhouette for the bold panel: light needs an edge to break on.
+    const horizonMat = new THREE.ShaderMaterial({
+      vertexShader: AURORA_VERT,
+      fragmentShader: HORIZON_FRAG,
+      uniforms: {
+        uSilhouette: { value: new THREE.Color("#040102") },
+        uGlow: { value: new THREE.Color("#a5151f") },
+        uRidge: { value: 0.06 },
+        uAmp: { value: 0.075 },
+        uRimW: { value: 130.0 },
+        uRimA: { value: 0.55 },
+      },
+      transparent: true,
+      depthWrite: false,
+    });
+    const horizon = new THREE.Mesh(new THREE.PlaneGeometry(90, 30), horizonMat);
+    horizon.position.set(0, 0, -20);
+    // The ridge is placed against the frame, not against world space, so it lands
+    // in the same place in a wide panel and in the short mobile hero.
+    const frameDir = new THREE.Vector3();
+    horizon.visible = false;
+    scene.add(horizon);
+
     // Portrait shows a narrow vertical slice, so the sky is lifted into the top of
     // the frame where the card is not sitting. Desktop keeps the horizon in view.
     let auroraBaseY = 10.0;
@@ -270,17 +389,33 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
 
       // The panel is a window onto the sky, not a landscape: the ridges would
       // cut across the copy and swamp the panel's own gradient.
+      stars.visible = !isPanel;
       far.visible = !isPanel;
       near.visible = !isPanel;
       water.visible = !isPanel && !portrait;
       waterBase.visible = !isPanel && !portrait;
 
       if (isPanel) {
-        aurora.scale.set(0.5, 1.9, 1);
-        auroraBaseY = 10.5;
+        aurora.scale.set(0.5, 2.2, 1);
+        auroraBaseY = bold ? 9.6 : 10.5;
         stars.position.y = 5;
-        glow.position.y = 6.5;
-        glow.scale.set(0.6, 1.4, 1);
+        glow.position.y = bold ? 5.4 : 6.5;
+        glow.scale.set(0.5, bold ? 0.6 : 1.4, 1);
+        horizon.visible = bold;
+
+        // Fit the horizon plane to the visible frame at its depth, then put the
+        // ridge a fixed fraction up from the bottom of that frame.
+        camera.getWorldDirection(frameDir);
+        const depth = Math.max(1, (camera.position.z - horizon.position.z) / Math.max(0.05, -frameDir.z));
+        const visH = 2 * Math.tan((camera.fov * Math.PI) / 360) * depth;
+        const centreY = camera.position.y + frameDir.y * depth;
+        horizon.scale.set(1, visH / 30, 1);
+        horizon.position.y = centreY;
+        const short = host.clientHeight < 300;
+        horizonMat.uniforms.uRidge.value = short ? 0.035 : 0.058;
+        horizonMat.uniforms.uAmp.value = short ? 0.05 : 0.075;
+        horizonMat.uniforms.uRimW.value = short ? 160.0 : 130.0;
+        horizonMat.uniforms.uRimA.value = short ? 0.5 : 0.55;
       } else if (portrait) {
         // Narrow vertical slice: widen the visible part of the curtain pattern and
         // push the band into the top quarter of the frame, above the card.
@@ -345,6 +480,7 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
     }
 
     let raf = 0;
+    let onScreen = true;
     const clock = new THREE.Clock();
     let last = 0;
     const render = () => {
@@ -369,14 +505,28 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
         glow.position.x = Math.sin(t * 0.06) * 0.6;
       }
       renderer.render(scene, camera);
-      if (!reduced) raf = requestAnimationFrame(render);
+      if (!reduced && onScreen) raf = requestAnimationFrame(render);
     };
     render();
+
+    // Nothing to animate when the panel is scrolled away.
+    const io = new IntersectionObserver(
+      (entries) => {
+        onScreen = entries[0]?.isIntersecting ?? true;
+        if (onScreen && !reduced && !document.hidden && !raf) raf = requestAnimationFrame(render);
+        if (!onScreen) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { threshold: 0.01 },
+    );
+    io.observe(host);
 
     const onResize = () => {
       const w = host.clientWidth;
       const h = host.clientHeight;
-      renderer.setSize(w, h);
+      fitRenderer();
       camera.aspect = w / h;
       frameCamera();
       layoutScene();
@@ -387,7 +537,7 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
     const onVisibility = () => {
       if (document.hidden) {
         cancelAnimationFrame(raf);
-      } else if (!reduced) {
+      } else if (!reduced && onScreen && !raf) {
         raf = requestAnimationFrame(render);
       }
     };
@@ -395,6 +545,8 @@ export default function AuroraScene({ variant = "page", className }: AuroraScene
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      noiseTexture.dispose();
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
       unsubscribe();
