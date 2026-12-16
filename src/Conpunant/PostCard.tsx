@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Heart, MessageCircle, Share2, Bookmark, Repeat2 } from "lucide-react";
+import { MessageCircle, Share2, Bookmark, Repeat2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import UserHeader from "./UserHeader";
@@ -10,6 +10,7 @@ import EditPostModal from "./EditPostModal";
 import DeletePostDialog from "./DeletePostDialog";
 import ShareModal from "./ShareModal";
 import LikesModal from "./LikesModal";
+import { LikeButton } from "../beui/like-button";
 import SharedPostPreview from "./SharedPostPreview";
 import ErrorState from "./ErrorState";
 import { useUser } from "../Context/UserContext";
@@ -141,18 +142,13 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
       {/* Actions */}
       <div className="mx-3 mt-3 flex items-center justify-between border-t border-line py-1.5">
         <div className="flex items-center">
-          <button
-            onClick={() => !likeMutation.isPending && likeMutation.mutate()}
-            aria-pressed={liked}
-            aria-label={liked ? "Unlike" : "Like"}
+          <LikeButton
+            liked={liked}
+            labels={{ like: liked ? "Unlike" : "Like" }}
+            label={<span className="action-label">Like</span>}
+            onLikedChange={() => !likeMutation.isPending && likeMutation.mutate()}
             className="action"
-            style={liked ? { color: "var(--like)" } : undefined}
-          >
-            <motion.span key={String(liked)} initial={{ scale: liked ? 0.5 : 1 }} animate={{ scale: 1 }} transition={pop} className="grid">
-              <Heart className="h-[18px] w-[18px]" fill={liked ? "currentColor" : "none"} />
-            </motion.span>
-            <span className="action-label">Like</span>
-          </button>
+          />
 
           <Link to={`/getsinglePost/${post._id}`} className="action" aria-label="Comment">
             <MessageCircle className="h-[18px] w-[18px]" />
