@@ -28,14 +28,16 @@ export default function MiniProfileCard() {
             </Link>
             <p className="truncate text-sm text-muted">@{user.username}</p>
 
-            <dl className="mt-3 flex items-center gap-4 border-t border-line pt-3">
-              <div className="flex items-baseline gap-1.5">
-                <dt className="text-sm text-muted">Followers</dt>
-                <dd className="text-sm font-semibold text-ink">{user.followersCount}</dd>
+            {/* Two blocks side by side: the numbers sit above their labels, so a
+                long count can never push the second stat out of the card. */}
+            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-line pt-3">
+              <div className="min-w-0">
+                <dd className="text-sm font-semibold tabular-nums text-ink">{user.followersCount}</dd>
+                <dt className="truncate text-xs text-muted">Followers</dt>
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <dt className="text-sm text-muted">Following</dt>
-                <dd className="text-sm font-semibold text-ink">{user.followingCount}</dd>
+              <div className="min-w-0">
+                <dd className="text-sm font-semibold tabular-nums text-ink">{user.followingCount}</dd>
+                <dt className="truncate text-xs text-muted">Following</dt>
               </div>
             </dl>
           </>
