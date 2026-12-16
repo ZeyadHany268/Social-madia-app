@@ -479,8 +479,9 @@ h1, h2, h3, h4 {
 .action:active { background: var(--surface-3); }
 .action[aria-pressed="true"] { font-weight: 600; }
 
-/* Below 360px the action row drops its labels so the bookmark never clips. */
-@media (max-width: 359px) {
+/* On a phone the action row drops its labels and tightens its pills, so the
+   four controls always fit with room to spare and the bookmark never clips. */
+@media (max-width: 479px) {
   .action { padding: 0 var(--s-2); }
   .action-label { display: none; }
 }

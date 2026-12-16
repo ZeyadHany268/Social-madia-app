@@ -139,8 +139,8 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
       )}
 
       {/* Actions */}
-      <div className="mx-3 mt-3 flex items-center justify-between border-t border-line py-1.5">
-        <div className="flex items-center">
+      <div className="mx-3 mt-3 flex items-center justify-between gap-2 border-t border-line py-1.5">
+        <div className="flex min-w-0 items-center">
           <LikeButton
             liked={liked}
             labels={{ like: liked ? "Unlike" : "Like" }}
@@ -160,11 +160,14 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
           </button>
         </div>
 
+          {/* Icon only: the labelled version is wide enough to push the row past
+              the card's edge on a phone, which clipped the bookmark. */}
           <BookmarkButton
             saved={bookmarked}
+            showLabel={false}
             labels={{ save: "Save post", saved: "Saved" }}
             onSavedChange={() => !bookmarkMutation.isPending && bookmarkMutation.mutate()}
-            className="action !px-2.5"
+            className="action shrink-0 !px-2.5"
           />
       </div>
 

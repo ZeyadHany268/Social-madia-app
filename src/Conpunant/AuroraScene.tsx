@@ -401,7 +401,18 @@ export default function AuroraScene({ variant = "page", bold = false, className 
       waterBase.visible = !isPanel && !portrait;
 
       if (isPanel) {
-        aurora.scale.set(0.5, 2.2, 1);
+        // The curtain is a finite plane, so its width has to be measured against
+        // the frame or its edge lands inside the panel as a hard vertical cut with
+        // bare gradient to the left of it. Fit it to the visible frame at the
+        // plane's own depth, with a margin so the edge never comes into view.
+        const planeDepth = Math.max(1, camera.position.z - aurora.position.z);
+        const visW =
+          2 *
+          Math.tan((camera.fov * Math.PI) / 360) *
+          planeDepth *
+          (host.clientWidth / Math.max(1, host.clientHeight));
+        const fitX = Math.max(0.5, (visW / 90) * 1.1);
+        aurora.scale.set(fitX, 2.2, 1);
         auroraBaseY = bold ? 9.6 : 10.5;
         stars.position.y = 5;
         glow.position.y = bold ? 5.4 : 6.5;
