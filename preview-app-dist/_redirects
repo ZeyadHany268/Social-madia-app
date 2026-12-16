@@ -1,0 +1,3 @@
+# Netlify (and any host that reads _redirects): every path serves the SPA.
+# Deep links such as /bookmarks or /getsinglePost/<id> must reach the router.
+/*    /index.html   200

@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, createHashRouter, RouterProvider } from "react-router-dom";
 import Signup from "./pages/Signup";
 import Layout from "./pages/Layout";
 import Login from "./pages/Login";
@@ -25,9 +25,17 @@ const queryClient = new QueryClient();
 // The router base comes from the build (vite.config.ts), so the same bundle
 // works at the domain root and under /Social-madia-app/ on GitHub Pages.
 const base = import.meta.env.BASE_URL;
-const basename = base === "/" ? "/" : base.replace(/\/+$/, "");
+// The preview build is served from a subfolder, so it pins the router base
+// independently of where the assets are fetched from.
+const basename =
+  import.meta.env.VITE_ROUTER_BASE ?? (base === "/" ? "/" : base.replace(/\/+$/, ""));
 
-const router = createBrowserRouter(
+// The preview build is a static file, so it routes on the hash; the app itself
+// routes on the path.
+const makeRouter = import.meta.env.VITE_HASH_ROUTER ? createHashRouter : createBrowserRouter;
+const routerOptions = import.meta.env.VITE_HASH_ROUTER ? {} : { basename };
+
+const router = makeRouter(
   [
     {
       path: "",
@@ -103,7 +111,7 @@ const router = createBrowserRouter(
       ],
     },
   ],
-  { basename },
+  routerOptions,
 );
 
 function App() {
