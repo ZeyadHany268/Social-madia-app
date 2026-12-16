@@ -1,43 +1,45 @@
-// The hand-off into the app: a band of glass crosses the screen, the auth page
-// leaning under it, and what it leaves behind is the app. Tuned loud on purpose,
-// because it runs once on the way in and never on a screen the person works in.
-//
-// The glass engine is about 170 kB, so it is fetched when the person signs in,
-// not with the app.
-export async function glassHandOff(el: Element | null, go: () => void) {
-  const box = el?.getBoundingClientRect();
-  const at = box
-    ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
-    : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-
-  try {
-    const { sweepPage } = await import("../liquid-glass/glass-sweep");
-    const played = sweepPage({
-      at,
-      keep: el ?? undefined,
-      from: "center",
-      colors: ["#2a0306", "#a5151f", "#ff5a4f", "#ffd9d2"],
-      tune: {
-        line: 46,
-        strike: 2.6,
-        swell: 0.55,
-        wake: 780,
-        hold: 1.6,
-        run: 1900,
-        release: 1400,
-        brightness: 2.1,
-        dim: 2.0,
-      },
-      work: Promise.resolve(),
-      change: go,
-    });
-    // No WebGL, reduced motion or a hidden tab: the app still opens, without the band.
-    if (!played) {
-      console.info("[glass-handoff] sweep did not play");
-      go();
-    }
-  } catch (error) {
-    console.info("[glass-handoff] sweep failed to load", error);
+// The hand-off into the app: a band of light crosses the auth screen and the
+// feed is what it leaves behind. Pure CSS on purpose. The WebGL version of this
+// was the most expensive thing in the app on a real phone, so this one is a
+// transform and a mask the browser composites on the GPU, with a backdrop blur
+// for the glass: no canvas, no second WebGL context, no extra chunk.
+export function glassHandOff(_el: Element | null, go: () => void) {
+  if (
+    typeof document === "undefined" ||
+    typeof Element.prototype.animate !== "function" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
     go();
+    return;
   }
+
+  const veil = document.createElement("div");
+  veil.className = "handoff-veil";
+  veil.setAttribute("aria-hidden", "true");
+  veil.innerHTML = '<div class="handoff-glass"></div><div class="handoff-band"></div>';
+
+  const shell = document.getElementById("root");
+  shell?.classList.add("handoff-lean");
+  document.body.appendChild(veil);
+
+  // Driven frame by frame: two transform writes per frame, and the transform is
+  // still the compositor's work, not ours.
+  const layers = Array.from(veil.children) as HTMLElement[];
+  const started = performance.now();
+  const DURATION = 780;
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const step = (now: number) => {
+    const p = Math.min(1, (now - started) / DURATION);
+    const x = -100 + 200 * ease(p);
+    for (const layer of layers) layer.style.transform = `translate3d(${x}%, 0, 0)`;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+
+  // The auth page leans only while the band is coming; the app it uncovers is sharp.
+  window.setTimeout(() => {
+    shell?.classList.remove("handoff-lean");
+    go();
+  }, 360);
+  window.setTimeout(() => veil.remove(), 900);
 }

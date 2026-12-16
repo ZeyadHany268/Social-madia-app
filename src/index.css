@@ -753,3 +753,69 @@ header nav a[aria-current="page"] {
 .auth-swap {
   transition: height 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
+
+/* ---------- the hand-off from the auth screens into the app ----------
+   A band of brand light crosses the screen and the app is what it uncovers.
+   Transform and mask only: the browser composites it, we do not draw it. */
+.handoff-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.handoff-band,
+.handoff-glass {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform;
+}
+.handoff-band {
+  background: linear-gradient(
+    102deg,
+    rgba(26, 2, 4, 0) 0%,
+    rgba(26, 2, 4, 0.92) 18%,
+    rgba(140, 14, 24, 0.97) 34%,
+    rgba(255, 90, 79, 0.95) 50%,
+    rgba(255, 217, 210, 0.85) 62%,
+    rgba(255, 217, 210, 0) 82%
+  );
+}
+.handoff-glass {
+  backdrop-filter: blur(24px) saturate(150%) brightness(1.08);
+  -webkit-backdrop-filter: blur(24px) saturate(150%) brightness(1.08);
+  -webkit-mask-image: linear-gradient(
+    102deg,
+    transparent 6%,
+    #000 22%,
+    #000 52%,
+    transparent 74%
+  );
+  mask-image: linear-gradient(102deg, transparent 6%, #000 22%, #000 52%, transparent 74%);
+}
+/* The auth page leans back under the band, then the app is simply there. */
+.handoff-lean {
+  transform: scale(0.965);
+  filter: blur(2px);
+  transition: transform 900ms cubic-bezier(0.62, 0, 0.34, 1), filter 900ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .handoff-veil { display: none; }
+  .handoff-lean { transform: none; filter: none; transition: none; }
+}
+
+/* The theme switch's own transition: the old theme is not cross-faded, the new
+   one opens as a circle drawn from the toggle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
