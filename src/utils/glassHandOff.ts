@@ -32,8 +32,12 @@ export async function glassHandOff(el: Element | null, go: () => void) {
       change: go,
     });
     // No WebGL, reduced motion or a hidden tab: the app still opens, without the band.
-    if (!played) go();
-  } catch {
+    if (!played) {
+      console.info("[glass-handoff] sweep did not play");
+      go();
+    }
+  } catch (error) {
+    console.info("[glass-handoff] sweep failed to load", error);
     go();
   }
 }
