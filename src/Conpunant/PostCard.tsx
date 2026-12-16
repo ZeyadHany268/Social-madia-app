@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { MessageCircle, Share2, Bookmark, Repeat2 } from "lucide-react";
+import { MessageCircle, Share2, Repeat2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import UserHeader from "./UserHeader";
@@ -11,6 +10,7 @@ import DeletePostDialog from "./DeletePostDialog";
 import ShareModal from "./ShareModal";
 import LikesModal from "./LikesModal";
 import { LikeButton } from "../beui/like-button";
+import { BookmarkButton } from "../beui/bookmark-button";
 import SharedPostPreview from "./SharedPostPreview";
 import ErrorState from "./ErrorState";
 import { useUser } from "../Context/UserContext";
@@ -22,7 +22,6 @@ import type { PostCardProps } from "../Types/Post.type";
 import type { CommentData } from "../Types/Comment.type";
 import type { User } from "../Types/User.type";
 
-const pop = { type: "spring", stiffness: 500, damping: 14 } as const;
 
 export default function PostCard({ post, isSinglePost = false }: PostCardProps) {
   const { user: me } = useUser();
@@ -161,17 +160,12 @@ export default function PostCard({ post, isSinglePost = false }: PostCardProps) 
           </button>
         </div>
 
-        <button
-          onClick={() => !bookmarkMutation.isPending && bookmarkMutation.mutate()}
-          aria-pressed={bookmarked}
-          aria-label={bookmarked ? "Remove bookmark" : "Save post"}
-          className="action !px-2.5"
-          style={bookmarked ? { color: "var(--brand)" } : undefined}
-        >
-          <motion.span key={String(bookmarked)} initial={{ scale: bookmarked ? 0.6 : 1 }} animate={{ scale: 1 }} transition={pop} className="grid">
-            <Bookmark className="h-[18px] w-[18px]" fill={bookmarked ? "currentColor" : "none"} />
-          </motion.span>
-        </button>
+          <BookmarkButton
+            saved={bookmarked}
+            labels={{ save: "Save post", saved: "Saved" }}
+            onSavedChange={() => !bookmarkMutation.isPending && bookmarkMutation.mutate()}
+            className="action !px-2.5"
+          />
       </div>
 
       <CreateComment postId={post._id} onCreated={(c) => setFreshComment(c)} />

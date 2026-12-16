@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, UserPlus } from "lucide-react";
+import { FollowButton as BeFollowButton } from "../beui/follow-button";
 import { useUser } from "../Context/UserContext";
 import { toggleFollow } from "../api/users";
 import { hasId } from "../api/parse";
@@ -29,23 +29,11 @@ export default function FollowButton({ userId }: { userId: string }) {
   if (!me || me._id === userId) return null;
 
   return (
-    <button
-      type="button"
-      className="btn-follow shrink-0"
-      data-following={following}
+    <BeFollowButton
+      following={following}
+      onFollowingChange={() => mutate()}
       disabled={isPending}
-      aria-pressed={following}
-      onClick={() => mutate()}
-    >
-      {following ? (
-        <>
-          <Check size={14} /> Following
-        </>
-      ) : (
-        <>
-          <UserPlus size={14} /> Follow
-        </>
-      )}
-    </button>
+      className="btn-follow shrink-0"
+    />
   );
 }

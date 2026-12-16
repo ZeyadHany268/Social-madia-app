@@ -1,4 +1,5 @@
 import { Outlet, useLocation } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
@@ -7,6 +8,7 @@ const BARE = ["/login", "/signup"];
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const reduce = useReducedMotion();
   const bare = BARE.some((path) => pathname === path || pathname.endsWith(path));
 
   if (bare) {
@@ -24,10 +26,16 @@ export default function Layout() {
       <Navbar />
       {/* pb clears the mobile tab bar */}
       <main className="flex-1 pb-24 md:pb-10">
-        {/* keyed on the path so each route fades in; CSS drops it for reduced motion */}
-        <div className="page-in" key={pathname}>
+        {/* Each route lifts and sharpens into place: the blur keeps the swap
+            from reading as a hard cut without moving the whole page far. */}
+        <motion.div
+          key={pathname}
+          initial={reduce ? false : { opacity: 0, y: 12, filter: "blur(6px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        >
           <Outlet />
-        </div>
+        </motion.div>
       </main>
       <Footer />
     </div>
