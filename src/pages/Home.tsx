@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Loader2, Users } from "lucide-react";
 import PostCard from "./../Conpunant/PostCard";
+import SegmentedControl from "../arc/segmented-control";
 import ErrorState from "./../Conpunant/ErrorState";
 import LoadingPosts from "./../Conpunant/LoadingPosts";
 import EmptyPosts from "./../Conpunant/EmptyPosts";
@@ -59,27 +59,12 @@ export default function Home() {
 
         <div className="flex items-center justify-between gap-3 pt-2">
           <h1 className="font-display text-xl text-ink">Feed</h1>
-          <div className="tabs" role="tablist" aria-label="Feed filter">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                className="tab"
-                onClick={() => setTab(t.id)}
-              >
-                {tab === t.id && (
-                  <motion.span
-                    layoutId="feed-tab"
-                    className="absolute inset-0 rounded-full bg-[var(--surface)] shadow-sm"
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  />
-                )}
-                <span className="relative">{t.label}</span>
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Feed filter"
+            options={tabs.map((t) => ({ value: t.id, label: t.label }))}
+            value={tab}
+            onValueChange={(value) => setTab(value as FeedTab)}
+          />
         </div>
 
         {isLoading && <LoadingPosts />}

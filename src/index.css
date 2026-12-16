@@ -369,6 +369,21 @@ h1, h2, h3, h4 {
 .field-right:hover { color: var(--ink); background: var(--surface-3); }
 
 /* ---------- auth ---------- */
+/* Arc UI components read their own token names. Map them onto Connect's
+   palette instead of shipping a second token system. */
+:root {
+  --border: var(--line);
+  --foreground: var(--ink);
+  --surface-muted: var(--surface-2);
+  --text-muted: var(--muted);
+  --text-sm: var(--t-2);
+  --radius-control: 999px;
+  --control-height-sm: 30px;
+  --shadow-resting: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --duration-fast: 140ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .auth-panel {
   isolation: isolate;
   background-color: #51080d;
