@@ -20,6 +20,8 @@ export const mockAdapter: AxiosAdapter = (config) => {
   const method = (config.method ?? "get").toLowerCase();
   const posts = (feed.data as any).posts;
 
+  if (url.startsWith("/users/signin") || url.startsWith("/users/signup"))
+    return ok(config, { success: true, message: "Welcome back", data: { token: "preview-token" } });
   if (url.startsWith("/users/profile-data")) return ok(config, profileData);
   if (url.startsWith("/users/suggestions")) return ok(config, suggestions);
   if (url.startsWith("/users/bookmarks")) return ok(config, bookmarks);

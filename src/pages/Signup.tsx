@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { aurora } from "../Conpunant/auroraBus";
+import { glassHandOff } from "../utils/glassHandOff";
 import {
   User,
   Mail,
@@ -23,6 +24,7 @@ export default function Signup() {
   const [showRePassword, setShowRePassword] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const submitRef = useRef<HTMLButtonElement | null>(null);
   const navigate = useNavigate();
 
   const form = useForm<RegisterSchemaType>({
@@ -53,7 +55,7 @@ export default function Signup() {
         if (response.data.success) {
           toast.success(response.data.message);
         }
-        navigate("/login");
+        glassHandOff(submitRef.current, () => navigate("/login"));
       })
       .catch((error) => {
         setErrorMessage(
@@ -180,7 +182,7 @@ export default function Signup() {
           </span>
         </label>
 
-        <button disabled={isLoading} type="submit" className="btn-primary group w-full">
+        <button ref={submitRef} disabled={isLoading} type="submit" className="btn-primary group w-full">
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />

@@ -1,6 +1,7 @@
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { aurora } from "../Conpunant/auroraBus";
+import { glassHandOff } from "../utils/glassHandOff";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +13,7 @@ import toast from "react-hot-toast";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const submitRef = useRef<HTMLButtonElement | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useNavigate();
@@ -43,7 +45,9 @@ export default function Login() {
         }
         localStorage.setItem("token", response.data.data.token);
         setToken(response.data.data.token);
-        navigate("/");
+        // The way into the app: the glass band crosses the screen and the feed
+        // is what it reveals.
+        glassHandOff(submitRef.current, () => navigate("/"));
       })
       .catch((error) => {
         setErrorMessage(
@@ -106,7 +110,7 @@ export default function Login() {
           {...register("password")}
         />
 
-        <button disabled={isLoading} type="submit" className="btn-primary group w-full">
+        <button ref={submitRef} disabled={isLoading} type="submit" className="btn-primary group w-full">
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
